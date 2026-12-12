@@ -9,6 +9,12 @@ import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
 import { Users } from './collections/Users'
+import { Products } from './collections/Products'
+import { ProductCategories } from './collections/ProductCategories'
+import { Projects } from './collections/Projects'
+import { Customers } from './collections/Customers'
+import { InquirySubmissions } from './collections/InquirySubmissions'
+import { SiteSettings } from './globals/SiteSettings'
 import { Footer } from './globals/Footer/config'
 import { Header } from './globals/Header/config'
 import { plugins } from './plugins'
@@ -57,9 +63,9 @@ export default buildConfig({
       connectionString: process.env.DATABASE_URL || '',
     },
   }),
-  collections: [Pages, Posts, Media, Categories, Users],
+  collections: [Pages, Posts, Media, Categories, Users, Products, ProductCategories, Projects, Customers, InquirySubmissions],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [Header, Footer],
+  globals: [Header, Footer, SiteSettings],
   plugins,
   secret: process.env.PAYLOAD_SECRET,
   sharp,
