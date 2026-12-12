@@ -8,5 +8,8 @@ interface Props {
 }
 
 export const Logo = ({ className }: Props) => (
-  <span className={clsx('font-bold text-xl', className)}>CHARKHABAN</span>
+  <span className={clsx('flex items-center gap-2 font-bold text-xl text-brand', className)}>
+    <span aria-hidden className="inline-block h-3 w-3 rounded-full bg-brand" />
+    CHARKHABAN
+  </span>
 )
