@@ -1,0 +1,23 @@
+{
+  "home": "Home",
+  "about": "About us",
+  "products": "Products",
+  "services": "Services",
+  "projects": "Projects",
+  "articles": "Articles",
+  "contact": "Contact us",
+  "inquiry": "Request a quote",
+  "downloadCatalog": "Download catalog",
+  "skipToContent": "Skip to main content",
+  "notFound": "Page not found",
+  "backHome": "Back to home",
+  "draftPreview": "Draft preview",
+  "exitPreview": "Exit preview",
+  "selectTheme": "Select a theme",
+  "theme": "Theme",
+  "auto": "Auto",
+  "light": "Light",
+  "dark": "Dark",
+  "brandName": "Charkhaban",
+  "siteDescription": "Charkhaban water and wastewater treatment systems and engineering services."
+}
