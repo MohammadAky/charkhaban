@@ -44,4 +44,27 @@ describe('persisted submission and atomic throttling', () => {
     expect(stored.totalDocs).toBe(5)
     await expect(payload.find({ collection: 'inquiry-submissions', overrideAccess: false, user: null })).rejects.toThrow()
   })
+  it('rejects products in unpublished categories without consuming the submission quota', async () => {
+    const { saveInquiry } = await import('../../src/lib/queries/inquiries')
+    const context = { disableRevalidate: true }
+    const category = await payload.create({ collection: 'product-categories', locale: 'fa', context, data: {
+      title: 'دسته پیش‌نویس', slug: marker, _status: 'draft',
+    } })
+    const product = await payload.create({ collection: 'products', locale: 'fa', context, data: {
+      title: 'محصول آزمایشی', slug: marker, category: category.id, _status: 'published',
+    } })
+    const input = validateInquiry({ ...valid, company: marker })!
+    const client = `${marker}-category`
+    try {
+      for (let attempt = 0; attempt < 6; attempt++) {
+        expect(await saveInquiry({ ...input, product: product.id }, client)).toBe('invalid')
+      }
+      await payload.update({ collection: 'product-categories', id: category.id, context, locale: 'fa', data: { _status: 'published' } })
+      expect(await saveInquiry({ ...input, product: product.id }, client)).toBe('saved')
+    } finally {
+      await payload.delete({ collection: 'inquiry-submissions', where: { product: { equals: product.id } } })
+      await payload.delete({ collection: 'products', id: product.id, context })
+      await payload.delete({ collection: 'product-categories', id: category.id, context })
+    }
+  })
 })

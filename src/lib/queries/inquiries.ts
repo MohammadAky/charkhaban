@@ -15,6 +15,16 @@ function uniqueViolation(error: unknown): boolean {
 
 export async function saveInquiry(input: InquiryInput, client: string): Promise<'saved' | 'rateLimited' | 'invalid'> {
   const payload = await getPayload({ config })
+  if (input.product) {
+    const products = await payload.find({ collection: 'products', depth: 0, limit: 1, overrideAccess: false,
+      where: { and: [{ id: { equals: input.product } }, { _status: { equals: 'published' } }] } })
+    const product = products.docs[0]
+    if (!product) return 'invalid'
+    const categoryID = typeof product.category === 'object' ? product.category?.id : product.category
+    const categories = await payload.find({ collection: 'product-categories', depth: 0, limit: 1, overrideAccess: false,
+      where: { and: [{ id: { equals: categoryID } }, { _status: { equals: 'published' } }] } })
+    if (!categories.docs.length) return 'invalid'
+  }
   const bucket = Math.floor(Date.now() / 600_000)
   const identity = createHash('sha256').update(`${process.env.PAYLOAD_SECRET}:${client}`).digest('hex')
   let allowed = false
@@ -31,11 +41,6 @@ export async function saveInquiry(input: InquiryInput, client: string): Promise<
     }
   }
   if (!allowed) return 'rateLimited'
-  if (input.product) {
-    const products = await payload.find({ collection: 'products', depth: 0, limit: 1, overrideAccess: false,
-      where: { and: [{ id: { equals: input.product } }, { _status: { equals: 'published' } }] } })
-    if (!products.docs.length) return 'invalid'
-  }
   await payload.create({ collection: 'inquiry-submissions', overrideAccess: true, data: {
     name: input.name, phone: input.phone, email: input.email || undefined, company: input.company || undefined,
     product: input.product, message: input.message, locale: 'fa', status: 'new',
