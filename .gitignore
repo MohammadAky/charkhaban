@@ -31,3 +31,4 @@ node_modules/
 # Original incoming archives stay local; reviewed content and web assets are tracked.
 /New folder/
 /.content-backups/
+/backups/

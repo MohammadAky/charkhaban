@@ -8,6 +8,8 @@
   "scripts": {
     "seed:company": "cross-env NODE_OPTIONS=--no-deprecation tsx src/cms/seed/run-company.ts",
     "content:references": "cross-env NODE_OPTIONS=--no-deprecation tsx src/cms/seed/run-import-references.ts",
+    "cms:backup": "node src/cms/maintenance/run-content-backup.mjs backup",
+    "cms:restore": "node src/cms/maintenance/run-content-backup.mjs restore",
     "maintenance:inquiry-limits": "cross-env NODE_OPTIONS=--no-deprecation tsx src/cms/maintenance/run-cleanup-inquiry-limits.ts",
     "build": "cross-env NODE_OPTIONS=--no-deprecation next build",
     "postbuild": "next-sitemap --config next-sitemap.config.cjs",
