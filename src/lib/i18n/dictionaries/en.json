@@ -125,6 +125,36 @@
   "searchQuery": "Search terms",
   "searchSubmit": "Search",
   "searchEmpty": "No articles matched your search.",
+  "catalogUI": {
+    "selectionEyebrow": "Selection guide",
+    "selectionTitle": "From project needs to the right solution",
+    "selectionDescription": "Browse products by area of application; the final process and model selection depends on the project specifications and the influent analysis.",
+    "productCount": "products",
+    "categoryCount": "products in this category",
+    "exploreCategory": "Explore this category",
+    "featuredEyebrow": "Integrated systems",
+    "servicesEyebrow": "From problem to execution",
+    "servicesLead": "One engineering path, from understanding the input to operation",
+    "onThisPage": "On this page",
+    "quickInquiryTitle": "Is this product right for your project?",
+    "quickInquiryDescription": "Send your project needs and conditions so a basis for technical review and solution selection can be established.",
+    "inquiryChecklistTitle": "Prepare for an initial review",
+    "inquiryChecklist": [
+      "Type of use and water or wastewater analysis",
+      "Required capacity or volume",
+      "Space constraints and operating conditions"
+    ],
+    "inquiryNote": "Model, capacity and final specifications are selected after the project needs have been reviewed.",
+    "schematicLabel": "Schematic view of the product category",
+    "relatedDescription": "Explore other products to support your project review.",
+    "catalogNavigation": "Browse product categories",
+    "reviewTitle": "Request review path",
+    "reviewSteps": [
+      "Describe the project needs",
+      "Review the technical information",
+      "Select the solution"
+    ]
+  },
   "inquiryForm": {
     "requiredHint": "Fields marked with an asterisk are required.",
     "name": "Full name *",

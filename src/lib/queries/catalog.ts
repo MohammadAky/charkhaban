@@ -3,7 +3,7 @@ import { unstable_cache } from 'next/cache'
 import { getPayload, type Where } from 'payload'
 import { cache } from 'react'
 
-import type { ProductCategory } from '@/payload-types'
+import type { Product, ProductCategory } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
 
 import { previewContext } from './content'
@@ -80,6 +80,24 @@ const getPublishedProducts = unstable_cache(
 
 export function getProducts({ category, limit }: { category?: number | string; limit?: number } = {}) {
   return getPublishedProducts(category, limit)
+}
+
+// Resolve explicit relations through the public catalog so hidden categories and
+// unpublished documents never leak through a populated relationship.
+export async function getRelatedProductsForProduct(product: Pick<Product, 'id' | 'category' | 'relatedProducts'>, limit = 3) {
+  const products = await getProducts()
+  const categoryID = typeof product.category === 'object' ? product.category?.id : product.category
+  const visible = new Map(products.filter(item => item.id !== product.id).map(item => [item.id, item]))
+  const selected = new Map<number, Product>()
+  for (const relation of product.relatedProducts ?? []) {
+    const candidate = visible.get(typeof relation === 'number' ? relation : relation.id)
+    if (candidate) selected.set(candidate.id, candidate)
+  }
+  for (const candidate of products) {
+    const candidateCategory = typeof candidate.category === 'object' ? candidate.category?.id : candidate.category
+    if (candidate.id !== product.id && candidateCategory === categoryID) selected.set(candidate.id, candidate)
+  }
+  return [...selected.values()].slice(0, Math.max(0, limit))
 }
 
 async function findProduct(category: string, slug: string, preview?: PreviewContext) {

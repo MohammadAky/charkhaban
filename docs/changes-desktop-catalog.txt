@@ -1,0 +1,17 @@
+docs/changes-desktop-catalog.txt
+docs/desktop-catalog-polish.md
+docs/site-checklist.md
+docs/ui-development-review.md
+src/app/(frontend)/page.tsx
+src/app/(frontend)/products/[category]/[slug]/page.tsx
+src/app/(frontend)/products/[category]/page.tsx
+src/app/(frontend)/products/page.tsx
+src/app/(frontend)/site.css
+src/components/site/Cards.tsx
+src/components/site/ProductSupport.tsx
+src/components/site/TechnicalIllustration.tsx
+src/lib/i18n/dictionaries/en.json
+src/lib/i18n/dictionaries/fa.json
+src/lib/queries/catalog.ts
+tests/e2e/catalog-layout.e2e.spec.ts
+tests/int/catalog-related.int.spec.ts

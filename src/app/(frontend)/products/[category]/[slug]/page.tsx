@@ -1,14 +1,16 @@
-import { CheckCircle2, Droplets, Factory, FlaskConical, Layers } from 'lucide-react'
+import { CheckCircle2 } from 'lucide-react'
 import { draftMode } from 'next/headers'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { PayloadRedirects } from '@/components/PayloadRedirects'
 import RichText from '@/components/RichText'
 import { RelatedProducts } from '@/components/site/Cards'
+import { ProductInquiryPanel, ProductSectionNav } from '@/components/site/ProductSupport'
+import { TechnicalIllustration } from '@/components/site/TechnicalIllustration'
 import { ActionLink, Breadcrumbs, Gallery, Photo, SectionHeading } from '@/components/site/Primitives'
 import { productCategoryPath, productPath } from '@/components/site/routes'
 import { pageMetadata, publicMedia, siteOrigin, StructuredData } from '@/components/site/seo'
 import { getDictionary } from '@/lib/i18n'
-import { getProductBySlug, getSiteSettings } from '@/lib/queries/catalog'
+import { getProductBySlug, getRelatedProductsForProduct, getSiteSettings } from '@/lib/queries/catalog'
 
 export { getProductStaticParams as generateStaticParams } from '@/lib/queries/catalog'
 
@@ -20,7 +22,6 @@ const inventory = {
   'on-order': { text: labels.inventoryOnOrder, schema: 'MadeToOrder' },
   unavailable: { text: labels.inventoryUnavailable, schema: 'OutOfStock' },
 }
-const categoryIcons = { 'industrial-wastewater': Factory, 'wastewater-treatment': Factory, 'water-treatment': Droplets, 'treatment-chemicals': FlaskConical }
 
 type Props = { params: Promise<{ category: string; slug: string }> }
 
@@ -30,6 +31,7 @@ export default async function ProductDetailPage({ params }: Props) {
   const rawPath = `/products/${category}/${slug}`
   const [product, settings, preview] = await Promise.all([getProductBySlug({ category, slug }), getSiteSettings(), draftMode()])
   if (!product) return <PayloadRedirects url={rawPath} />
+  const related = await getRelatedProductsForProduct(product)
 
   const categoryName = typeof product.category === 'object' && product.category?.title || labels.category
   const image = publicMedia(product.heroImage)
@@ -38,9 +40,14 @@ export default async function ProductDetailPage({ params }: Props) {
     ? inventory[product.inventoryStatus]
     : undefined
   const origin = siteOrigin(settings)
-  const Icon = categoryIcons[category as keyof typeof categoryIcons] || Layers
+  const sections = [
+    { id: 'product-overview', label: labels.productOverview },
+    ...(product.specifications?.length ? [{ id: 'product-specifications', label: labels.specifications }] : []),
+    ...(product.applications?.length ? [{ id: 'product-applications', label: labels.applications }] : []),
+    ...(related.length ? [{ id: 'product-related', label: labels.relatedProducts }] : []),
+  ]
 
-  return <article>
+  return <article className="site-product-detail">
     <PayloadRedirects url={rawPath} disableNotFound />
     {preview.isEnabled && <LivePreviewListener />}
     {!preview.isEnabled && <StructuredData data={{
@@ -78,17 +85,22 @@ export default async function ProductDetailPage({ params }: Props) {
           </div>
           {image
             ? <Photo media={image} alt={product.title} sizes="(max-width: 760px) 100vw, 42vw" priority className="site-detail-photo" />
-            : <div className="site-technical-art" aria-hidden><span><Icon size={64} strokeWidth={1.2} /></span></div>}
+            : <TechnicalIllustration category={category} />}
         </div>
       </div>
     </section>
 
-    {(product.content || !!product.specifications?.length) && <div className="site-container site-section site-product-content">
-      {product.content && <section>
+    {sections.length > 0 && <div className="site-product-nav-wrap"><div className="site-container"><ProductSectionNav items={sections} /></div></div>}
+
+    <div className="site-container site-section site-product-layout">
+      <div className="site-product-main">
+      <section id="product-overview" className="site-product-section">
         <SectionHeading title={labels.productOverview} />
-        <RichText data={product.content} enableGutter={false} className="site-rich-text" />
-      </section>}
-      {!!product.specifications?.length && <section>
+        {product.content
+          ? <RichText data={product.content} enableGutter={false} className="site-rich-text" />
+          : <p className="site-paragraph">{product.excerpt || labels.catalogUI.inquiryNote}</p>}
+      </section>
+      {!!product.specifications?.length && <section id="product-specifications" className="site-product-section">
         <SectionHeading title={labels.specifications} />
         <dl className="site-specifications">
           {product.specifications.map(({ id, label, value, unit }) => <div key={id ?? label}>
@@ -96,21 +108,20 @@ export default async function ProductDetailPage({ params }: Props) {
           </div>)}
         </dl>
       </section>}
-    </div>}
-
-    {!!product.applications?.length && <section className="site-section site-section--wash">
-      <div className="site-container">
+      {!!product.applications?.length && <section id="product-applications" className="site-product-section">
         <SectionHeading title={labels.applications} />
-        <div className="site-grid site-grid--three">{product.applications.map(({ id, title, description }) =>
-          <article className="site-service-card" key={id ?? title}>
+        <div className="site-applications-list">{product.applications.map(({ id, title, description }) =>
+          <article key={id ?? title}>
             <span className="site-icon"><CheckCircle2 size={21} strokeWidth={1.6} aria-hidden /></span>
             <h3>{title}</h3>{description && <p>{description}</p>}
           </article>
         )}</div>
+      </section>}
       </div>
-    </section>}
+      <ProductInquiryPanel product={product} settings={settings} />
+    </div>
     <Gallery images={product.gallery} />
-    <RelatedProducts items={product.relatedProducts} />
+    {related.length > 0 && <div id="product-related" className="site-related-wrap"><RelatedProducts items={related} /></div>}
   </article>
 }
 
