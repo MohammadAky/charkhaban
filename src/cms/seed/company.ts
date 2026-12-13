@@ -1,17 +1,28 @@
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import type { CollectionSlug, Payload, RequiredDataFromCollectionSlug } from 'payload'
+import { equipmentCategories, equipmentContent } from './equipment-content'
 
 const context = { disableRevalidate: true }
 const locale = 'fa' as const
 
-const richText = (...paragraphs: string[]) => ({
+type RichTextSection = string | { heading: string; tag: 'h2' | 'h3' }
+
+const richText = (...sections: RichTextSection[]) => ({
   root: {
     type: 'root', version: 1, direction: 'rtl' as const, format: '' as const, indent: 0,
-    children: paragraphs.map(text => ({
-      type: 'paragraph', version: 1, direction: 'rtl', format: '', indent: 0,
-      children: [{ type: 'text', version: 1, detail: 0, format: 0, mode: 'normal', style: '', text }],
-    })),
+    children: sections.map((section) => {
+      const isParagraph = typeof section === 'string'
+      return {
+        type: isParagraph ? 'paragraph' : 'heading',
+        ...(isParagraph ? {} : { tag: section.tag }),
+        version: 1, direction: 'rtl', format: '', indent: 0,
+        children: [{
+          type: 'text', version: 1, detail: 0, format: 0, mode: 'normal', style: '',
+          text: isParagraph ? section : section.heading,
+        }],
+      }
+    }),
   },
 })
 
@@ -47,11 +58,18 @@ export async function seedCompany(payload: Payload) {
     description: 'راهکارهای تصفیه پساب صنعتی با طراحی متناسب با نوع آلاینده و هدف بازچرخانی آب.',
     _status: 'published',
   })
-  const water = await ensure('product-categories', 'water-treatment', {
-    title: 'تصفیه آب و نمک‌زدایی', slug: 'water-treatment',
-    description: 'سامانه‌های تصفیه آب و نمک‌زدایی بر پایه کیفیت آب ورودی و نیاز مصرف‌کننده.',
-    _status: 'published',
-  })
+  async function ensureEquipmentCategory(category: (typeof equipmentCategories)[number]) {
+    return ensure('product-categories', category.slug, {
+      ...category,
+      generateSlug: false,
+      meta: { title: `${category.title} | چرخابان`, description: category.description },
+      _status: 'published',
+    })
+  }
+
+  const [water, wastewater, chemicals] = await Promise.all(
+    equipmentCategories.map(ensureEquipmentCategory),
+  )
 
   await ensure('products', 'kit-pro', {
     title: 'سامانه تصفیه پساب صنعتی KIT-PRO', slug: 'kit-pro', category: industrial.id,
@@ -100,6 +118,28 @@ export async function seedCompany(payload: Payload) {
     inventoryStatus: 'unknown', _status: 'published',
     meta: { title: 'KIT-AQUA | تصفیه آب و نمک‌زدایی چرخابان', description: 'آشنایی با سامانه KIT-AQUA، فناوری CDI، کاربردها و اطلاعات لازم برای طراحی و استعلام.' },
   })
+
+  const equipmentCategoryIds = {
+    'water-treatment': water.id,
+    'wastewater-treatment': wastewater.id,
+    'treatment-chemicals': chemicals.id,
+  }
+
+  for (const { category, slug, title, excerpt, paragraphs, applications, specifications, faq } of equipmentContent) {
+    const questions = faq.flatMap<RichTextSection>(({ question, answer }) => [
+      { heading: question, tag: 'h3' },
+      answer,
+    ])
+    await ensure('products', slug, {
+      title, slug, excerpt, applications, specifications,
+      category: equipmentCategoryIds[category],
+      generateSlug: false,
+      content: richText(...paragraphs, { heading: 'پرسش‌های متداول', tag: 'h2' }, ...questions),
+      meta: { title: `${title} | چرخابان`, description: excerpt },
+      inventoryStatus: 'unknown',
+      _status: 'published',
+    })
+  }
 
   const services = [
     { title: 'مطالعات و آنالیز تخصصی', description: 'نمونه‌برداری، شناخت کیفیت آب و پساب و بررسی نیاز پروژه برای انتخاب مسیر مناسب تصفیه.' },

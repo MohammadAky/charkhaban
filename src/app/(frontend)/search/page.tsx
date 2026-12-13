@@ -1,45 +1,33 @@
+import { Search } from 'lucide-react'
+import { ArticleCard } from '@/components/site/Cards'
+import { EmptyState, PageIntro } from '@/components/site/Primitives'
+import { pageMetadata } from '@/components/site/seo'
+import { getDictionary } from '@/lib/i18n'
+import { getSiteSettings } from '@/lib/queries/catalog'
 import { searchPosts } from '@/lib/queries/content'
-import type { Metadata } from 'next/types'
 
-import { CollectionArchive } from '@/components/CollectionArchive'
-import React from 'react'
-import { Search } from '@/search/Component'
-import PageClient from './page.client'
-import { CardPostData } from '@/components/Card'
+const labels = getDictionary('fa')
+type Props = { searchParams: Promise<{ q?: string | string[] }> }
 
-type Args = {
-  searchParams: Promise<{
-    q: string
-  }>
-}
-export default async function Page({ searchParams: searchParamsPromise }: Args) {
-  const { q: query } = await searchParamsPromise
-  const posts = await searchPosts(query)
-
-  return (
-    <div className="pt-24 pb-24">
-      <PageClient />
-      <div className="container mb-16">
-        <div className="prose dark:prose-invert max-w-none text-center">
-          <h1 className="mb-8 lg:mb-16">Search</h1>
-
-          <div className="max-w-[50rem] mx-auto">
-            <Search />
-          </div>
-        </div>
-      </div>
-
-      {posts.totalDocs > 0 ? (
-        <CollectionArchive posts={posts.docs as CardPostData[]} />
-      ) : (
-        <div className="container">No results found.</div>
-      )}
-    </div>
-  )
+export default async function SearchPage({ searchParams }: Props) {
+  const { q } = await searchParams
+  const query = typeof q === 'string' ? q.trim().slice(0, 100) : ''
+  const [results, settings] = await Promise.all([query ? searchPosts(query) : undefined, getSiteSettings()])
+  const posts = results?.docs.flatMap(({ id, slug, title, meta }) => title && slug ? [{ id, slug, title, meta }] : []) ?? []
+  return <>
+    <PageIntro title={labels.search} trail={[{ name: labels.search, path: '/search' }]} settings={settings} />
+    <section className="site-container site-section">
+      <form className="site-search-form" action="/search">
+        <label>{labels.searchQuery}<input name="q" type="search" defaultValue={query} required maxLength={100} /></label>
+        <button className="site-button site-button--primary"><Search size={18} aria-hidden />{labels.searchSubmit}</button>
+      </form>
+      {query && (posts.length > 0
+        ? <div className="site-grid site-grid--three">{posts.map((post) => <ArticleCard key={post.id} post={post} />)}</div>
+        : <EmptyState description={labels.searchEmpty} />)}
+    </section>
+  </>
 }
 
-export function generateMetadata(): Metadata {
-  return {
-    title: `Payload Website Template Search`,
-  }
+export async function generateMetadata() {
+  return pageMetadata({ title: labels.search, description: labels.articlesDescription, path: '/search', settings: await getSiteSettings(), noIndex: true })
 }

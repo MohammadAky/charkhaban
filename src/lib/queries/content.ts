@@ -3,7 +3,7 @@ import { getPayload } from 'payload'
 import { draftMode, headers } from 'next/headers'
 import { cache } from 'react'
 
-const previewContext = cache(async () => {
+export const previewContext = cache(async () => {
   const { isEnabled } = await draftMode()
   if (!isEnabled) return { draft: false, user: null }
   const payload = await getPayload({ config: configPromise })

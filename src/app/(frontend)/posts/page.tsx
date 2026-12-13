@@ -1,50 +1,16 @@
+import { PostsListing } from '@/components/site/PostsListing'
+import { pageMetadata } from '@/components/site/seo'
 import { getDictionary } from '@/lib/i18n'
+import { getSiteSettings } from '@/lib/queries/catalog'
 import { getPostsIndex } from '@/lib/queries/content'
-import type { Metadata } from 'next/types'
 
-import { CollectionArchive } from '@/components/CollectionArchive'
-import { PageRange } from '@/components/PageRange'
-import { Pagination } from '@/components/Pagination'
-import React from 'react'
-import PageClient from './page.client'
+const labels = getDictionary('fa')
 
-export const dynamic = 'force-static'
-export const revalidate = 600
-
-export default async function Page() {
-  const posts = await getPostsIndex()
-
-  return (
-    <div className="pt-24 pb-24">
-      <PageClient />
-      <div className="container mb-16">
-        <div className="prose dark:prose-invert max-w-none">
-          <h1>{getDictionary('fa').articles}</h1>
-        </div>
-      </div>
-
-      <div className="container mb-8">
-        <PageRange
-          collection="posts"
-          currentPage={posts.page}
-          limit={12}
-          totalDocs={posts.totalDocs}
-        />
-      </div>
-
-      <CollectionArchive posts={posts.docs} />
-
-      <div className="container">
-        {posts.totalPages > 1 && posts.page && (
-          <Pagination page={posts.page} totalPages={posts.totalPages} />
-        )}
-      </div>
-    </div>
-  )
+export default async function PostsPage() {
+  const [posts, settings] = await Promise.all([getPostsIndex(), getSiteSettings()])
+  return <PostsListing posts={posts.docs} totalPages={posts.totalPages} settings={settings} />
 }
 
-export function generateMetadata(): Metadata {
-  return {
-    title: `چرخابان | مقالات`,
-  }
+export async function generateMetadata() {
+  return pageMetadata({ title: labels.articles, description: labels.articlesDescription, path: '/posts', settings: await getSiteSettings() })
 }

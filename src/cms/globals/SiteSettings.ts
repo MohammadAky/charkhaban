@@ -23,8 +23,8 @@ export const SiteSettings: GlobalConfig = {
   hooks: { afterChange: [({ doc, req }) => {
     if (!req.context.disableRevalidate) {
       revalidatePath('/', 'layout')
-      revalidateTag('site-settings', 'max')
-      revalidateTag('catalog', 'max')
+      revalidateTag('global_site-settings', { expire: 0 })
+      revalidateTag('catalog', { expire: 0 })
     }
     return doc
   }] },

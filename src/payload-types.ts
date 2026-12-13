@@ -77,6 +77,7 @@ export interface Config {
     projects: Project;
     customers: Customer;
     'inquiry-submissions': InquirySubmission;
+    'inquiry-limits': InquiryLimit;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -104,6 +105,7 @@ export interface Config {
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
     customers: CustomersSelect<false> | CustomersSelect<true>;
     'inquiry-submissions': InquirySubmissionsSelect<false> | InquirySubmissionsSelect<true>;
+    'inquiry-limits': InquiryLimitsSelect<false> | InquiryLimitsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -980,6 +982,17 @@ export interface InquirySubmission {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inquiry-limits".
+ */
+export interface InquiryLimit {
+  id: number;
+  key: string;
+  expiresAt: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
@@ -1207,6 +1220,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'inquiry-submissions';
         value: number | InquirySubmission;
+      } | null)
+    | ({
+        relationTo: 'inquiry-limits';
+        value: number | InquiryLimit;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -1725,6 +1742,16 @@ export interface InquirySubmissionsSelect<T extends boolean = true> {
   message?: T;
   locale?: T;
   status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inquiry-limits_select".
+ */
+export interface InquiryLimitsSelect<T extends boolean = true> {
+  key?: T;
+  expiresAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

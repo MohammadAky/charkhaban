@@ -28,8 +28,17 @@ export async function connectTestPayload(): Promise<Payload> {
   return getPayload({ config })
 }
 
-export async function seedBrowserFixtures() {
+export async function seedBrowserFixtures(seedAdditional: (payload: Payload) => Promise<void>) {
   const payload = await connectTestPayload()
+  try {
+    await seedBaseBrowserFixtures(payload)
+    await seedAdditional(payload)
+  } finally {
+    await payload.destroy()
+  }
+}
+
+async function seedBaseBrowserFixtures(payload: Payload) {
   const context = { disableRevalidate: true }
   const users = await payload.find({ collection: 'users', limit: 1 })
   if (!users.docs.length) {
@@ -48,5 +57,4 @@ export async function seedBrowserFixtures() {
       await payload.create({ collection: 'pages', data, context, locale: 'fa' })
     }
   }
-  await payload.destroy()
 }

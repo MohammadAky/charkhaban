@@ -4,7 +4,7 @@ import typescript from 'eslint-config-next/typescript'
 const config = [
   ...next,
   ...typescript,
-  { ignores: ['.next/**', 'src/payload-types.ts', '**/admin/importMap.js', 'playwright-report/**', 'test-results/**'] },
+  { ignores: ['.next/**', '.next-*/**', 'src/payload-types.ts', '**/admin/importMap.js', 'playwright-report/**', 'test-results/**'] },
 ]
 
 export default config

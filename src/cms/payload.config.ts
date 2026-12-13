@@ -14,6 +14,7 @@ import { ProductCategories } from './collections/ProductCategories'
 import { Projects } from './collections/Projects'
 import { Customers } from './collections/Customers'
 import { InquirySubmissions } from './collections/InquirySubmissions'
+import { InquiryLimits } from './collections/InquiryLimits'
 import { SiteSettings } from './globals/SiteSettings'
 import { Footer } from './globals/Footer/config'
 import { Header } from './globals/Header/config'
@@ -58,12 +59,13 @@ export default buildConfig({
   editor: defaultLexical,
   localization: { locales: ['fa', 'en'], defaultLocale: 'fa', fallback: false },
   db: postgresAdapter({
+    migrationDir: path.resolve(dirname, 'migrations'),
     push: process.env.NODE_ENV !== 'production',
     pool: {
       connectionString: process.env.DATABASE_URL || '',
     },
   }),
-  collections: [Pages, Posts, Media, Categories, Users, Products, ProductCategories, Projects, Customers, InquirySubmissions],
+  collections: [Pages, Posts, Media, Categories, Users, Products, ProductCategories, Projects, Customers, InquirySubmissions, InquiryLimits],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer, SiteSettings],
   plugins,

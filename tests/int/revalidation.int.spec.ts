@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PayloadRequest, SanitizedCollectionConfig } from 'payload'
 import { revalidateDelete, revalidatePage } from '../../src/cms/collections/Pages/hooks/revalidatePage'
+import { revalidateRedirects } from '../../src/cms/hooks/revalidateRedirects'
 
 const cache = vi.hoisted(() => ({ path: vi.fn(), tag: vi.fn() }))
 vi.mock('next/cache', () => ({ revalidatePath: cache.path, revalidateTag: cache.tag }))
@@ -56,4 +57,21 @@ describe('page publication revalidation', () => {
     expect(cache.path).not.toHaveBeenCalled()
     expect(cache.tag).not.toHaveBeenCalled()
   })
+})
+
+it('skips redirect revalidation for a fixture created outside a Next request', async () => {
+  cache.tag.mockClear()
+  const doc = { id: 1, from: '/legacy' }
+  const result = await revalidateRedirects({
+    collection: { slug: 'redirects' } as SanitizedCollectionConfig,
+    context: {},
+    data: doc,
+    doc,
+    operation: 'create',
+    previousDoc: undefined,
+    req: request(true),
+  })
+
+  expect(result).toBe(doc)
+  expect(cache.tag).not.toHaveBeenCalled()
 })

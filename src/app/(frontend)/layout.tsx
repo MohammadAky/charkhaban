@@ -1,56 +1,39 @@
 import type { Metadata } from 'next'
-
 import localFont from 'next/font/local'
-import React from 'react'
-
+import { draftMode } from 'next/headers'
 import { AdminBar } from '@/components/AdminBar'
 import { Footer } from '@/Footer/Component'
 import { Header } from '@/Header/Component'
-import { Providers } from '@/providers'
-import { InitTheme } from '@/providers/Theme/InitTheme'
-import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
-import { draftMode } from 'next/headers'
-
-import './globals.css'
+import { getDictionary } from '@/lib/i18n'
+import { getSiteSettings } from '@/lib/queries/catalog'
 import { getServerSideURL } from '@/utilities/getURL'
+import './globals.css'
+import './site.css'
 
 const vazirmatn = localFont({
   src: '../../../public/fonts/Vazirmatn.woff2',
   variable: '--font-geist-sans',
   display: 'swap',
+  weight: '100 900',
 })
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const { isEnabled } = await draftMode()
+const labels = getDictionary('fa')
 
-  return (
-    <html className={vazirmatn.variable} lang="fa" dir="rtl" suppressHydrationWarning>
-      <head>
-        <InitTheme />
-        <link href="/favicon.ico" rel="icon" sizes="32x32" />
-        <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
-      </head>
-      <body className={vazirmatn.className}>
-        <Providers>
-          <AdminBar
-            adminBarProps={{
-              preview: isEnabled,
-            }}
-          />
-
-          <Header />
-          {children}
-          <Footer />
-        </Providers>
-      </body>
-    </html>
-  )
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const [{ isEnabled }, settings] = await Promise.all([draftMode(), getSiteSettings()])
+  return <html className={vazirmatn.variable} lang="fa" dir="rtl" data-theme="light">
+    <body className={vazirmatn.className}>
+      <a className="site-skip" href="#main-content">{labels.skipToContent}</a>
+      {isEnabled && <AdminBar adminBarProps={{ preview: true }} />}
+      <Header />
+      <main id="main-content" tabIndex={-1}>{children}</main>
+      <Footer settings={settings} />
+    </body>
+  </html>
 }
 
 export const metadata: Metadata = {
   metadataBase: new URL(getServerSideURL()),
-  openGraph: mergeOpenGraph(),
-  twitter: {
-    card: 'summary_large_image',
-  },
+  applicationName: labels.brandName,
+  icons: { icon: '/brand/logo.png' },
 }

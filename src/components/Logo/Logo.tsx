@@ -1,15 +1,16 @@
 import clsx from 'clsx'
-import React from 'react'
+import Image from 'next/image'
+import { getDictionary } from '@/lib/i18n'
 
-interface Props {
+const labels = getDictionary('fa')
+
+export function Logo({ className, loading, priority }: {
   className?: string
   loading?: 'lazy' | 'eager'
   priority?: 'auto' | 'high' | 'low'
-}
-
-export const Logo = ({ className }: Props) => (
-  <span className={clsx('flex items-center gap-2 font-bold text-xl text-brand', className)}>
-    <span aria-hidden className="inline-block h-3 w-3 rounded-full bg-brand" />
-    CHARKHABAN
+}) {
+  return <span className={clsx('site-brand', className)}>
+    <Image src="/brand/logo.png" width={48} height={48} sizes="48px" alt="" loading={loading} fetchPriority={priority} />
+    <span><strong>{labels.brandName}</strong><small lang="en" dir="ltr">CHARKHABAN</small></span>
   </span>
-)
+}
