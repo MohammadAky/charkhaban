@@ -1,0 +1,285 @@
+[
+  {
+    "slug": "ultrafiltration",
+    "sourceGroup": "0",
+    "assets": [
+      {
+        "filename": "ultrafiltration/ultrafiltration-hero-8d26997b2c.webp",
+        "role": "hero",
+        "alt": "تصویر مرجع اولترافیلتراسیون از مستندات چرخابان",
+        "originalSha256": "8d26997b2cfae8a2c67a46ea2ebe5ea0626759ab99a0794021e2f8835e3fdb40",
+        "originalName": "1.jpeg"
+      },
+      {
+        "filename": "ultrafiltration/ultrafiltration-diagram-44e8502e24.webp",
+        "role": "diagram",
+        "alt": "نمودار مرجع عملکرد اولترافیلتراسیون از مستندات چرخابان",
+        "originalSha256": "44e8502e243f4daae729d7ba3270e3fe151e266e8a9f66228b403b0a8c3cde12",
+        "originalName": "طرزکار.jpeg"
+      },
+      {
+        "filename": "ultrafiltration/ultrafiltration-catalogue-cca54f62b0.webp",
+        "role": "catalogue",
+        "alt": "برگه مشخصات ارسالی اولترافیلتراسیون از مستندات چرخابان",
+        "originalSha256": "cca54f62b081fdb3189c0309ca21dc9434d36dc78c8e903db106801904d10c05",
+        "originalName": "katalog.jpeg"
+      }
+    ],
+    "docSha256": "9ebb14690952cbf3ae52f9523e6d3e79a257f6979844ddf1b229042725c377dd",
+    "docName": "الترافیلتراسون.docx"
+  },
+  {
+    "slug": "industrial-ro",
+    "sourceGroup": "1",
+    "assets": [
+      {
+        "filename": "industrial-ro/industrial-ro-hero-3d1f05bdb1.webp",
+        "role": "hero",
+        "alt": "تصویر مرجع آب شیرین‌کن صنعتی از مستندات چرخابان",
+        "originalSha256": "3d1f05bdb1689bd8272ff9d0b8f4270273ebc0a95d860e25e097d8fb4a142b06",
+        "originalName": "عکس.jpeg"
+      },
+      {
+        "filename": "industrial-ro/industrial-ro-diagram-441db04c1c.webp",
+        "role": "diagram",
+        "alt": "نمودار مرجع عملکرد آب شیرین‌کن صنعتی از مستندات چرخابان",
+        "originalSha256": "441db04c1c1e13395b1c99a58f2b9adf1e7ac79af1134cde64aadae441c7af1e",
+        "originalName": "عملکرد.jpeg"
+      },
+      {
+        "filename": "industrial-ro/industrial-ro-catalogue-c26574907b.webp",
+        "role": "catalogue",
+        "alt": "برگه مشخصات ارسالی آب شیرین‌کن صنعتی از مستندات چرخابان",
+        "originalSha256": "c26574907b2bab1867b332805e3f61b3228d24d87ae31501a9013434c65fe55b",
+        "originalName": "کاتالوگ.jpeg"
+      }
+    ],
+    "docSha256": "e7fba8614b026e32d8bf71be7301ef6a227588eb11d68195f5f391078b9c3722",
+    "docName": "New shortcut.lnk.docx"
+  },
+  {
+    "slug": "ozone-generator",
+    "sourceGroup": "2",
+    "assets": [
+      {
+        "filename": "ozone-generator/ozone-generator-hero-6d4d17a344.webp",
+        "role": "hero",
+        "alt": "تصویر مرجع ازن‌ژنراتور از مستندات چرخابان",
+        "originalSha256": "6d4d17a344a01bb7845ff13dc5a965d54f2036c0acd2b32bd399b350bf5f472d",
+        "originalName": "عکس 1.jpeg"
+      },
+      {
+        "filename": "ozone-generator/ozone-generator-gallery-c1ed651752.webp",
+        "role": "gallery",
+        "alt": "نمای دیگر ازن‌ژنراتور از مستندات چرخابان",
+        "originalSha256": "c1ed6517520aa6b6f906263b94ed3a4119b9957056006b986d4d74dafc445ea8",
+        "originalName": "عکس.jpeg"
+      },
+      {
+        "filename": "ozone-generator/ozone-generator-diagram-2a4aaa0f94.webp",
+        "role": "diagram",
+        "alt": "نمودار مرجع عملکرد ازن‌ژنراتور از مستندات چرخابان",
+        "originalSha256": "2a4aaa0f946ecf4fd1ee5c081b0ef2274aea78100e91f6839c410f66dff6bdd7",
+        "originalName": "عملکرد.jpeg"
+      },
+      {
+        "filename": "ozone-generator/ozone-generator-catalogue-6163554cdb.webp",
+        "role": "catalogue",
+        "alt": "برگه مشخصات ارسالی ازن‌ژنراتور از مستندات چرخابان",
+        "originalSha256": "6163554cdbbd5297acc9df972cfacde5492cfd89374d4e667ee0d6d0026e56c8",
+        "originalName": "کاتالوگ.jpeg"
+      }
+    ],
+    "docSha256": "b3c58449179fd91bc1cb19c01b18facaff4fe27591c7c97d488ac4e4bb421bf4",
+    "docName": "ازن ژنراتور صنعتی.docx"
+  },
+  {
+    "slug": "pressure-vessel",
+    "sourceGroup": "3",
+    "assets": [
+      {
+        "filename": "pressure-vessel/pressure-vessel-hero-0280dc2b2a.webp",
+        "role": "hero",
+        "alt": "تصویر مرجع پرشر وسل از مستندات چرخابان",
+        "originalSha256": "0280dc2b2a21d44e6fc989f10ce058c172f201e3c44a193e2a4ff3c2f2462eca",
+        "originalName": "asli.jpeg"
+      },
+      {
+        "filename": "pressure-vessel/pressure-vessel-catalogue-07149108b1.webp",
+        "role": "catalogue",
+        "alt": "برگه مشخصات ارسالی پرشر وسل از مستندات چرخابان",
+        "originalSha256": "07149108b196171ac83f9491ef8a376a930aac275ff117ad31a7fd89f991c583",
+        "originalName": "katalog.jpeg"
+      }
+    ],
+    "docSha256": "fab7e884778fb7cb1dd60c03816d3f98093162c0e7bcd985230200280b550920",
+    "docName": "پرشر وسل.docx"
+  },
+  {
+    "slug": "water-softener",
+    "sourceGroup": "4",
+    "assets": [
+      {
+        "filename": "water-softener/water-softener-hero-1a91aa239a.webp",
+        "role": "hero",
+        "alt": "تصویر مرجع سختی‌گیر از مستندات چرخابان",
+        "originalSha256": "1a91aa239a42ba9ffaa2938dc19811dfb24d572fd741f537803efa5c68c5e2ca",
+        "originalName": "عکس واقعی.jpeg"
+      },
+      {
+        "filename": "water-softener/water-softener-diagram-cd07b29985.webp",
+        "role": "diagram",
+        "alt": "نمودار مرجع عملکرد سختی‌گیر از مستندات چرخابان",
+        "originalSha256": "cd07b299853cb5d312443aea696e90ff440942ccec810c5ad7ef851ac8aae881",
+        "originalName": "عملکرد.jpeg"
+      },
+      {
+        "filename": "water-softener/water-softener-catalogue-a3c4a1db7d.webp",
+        "role": "catalogue",
+        "alt": "برگه مشخصات ارسالی سختی‌گیر از مستندات چرخابان",
+        "originalSha256": "a3c4a1db7de79e55640f167f626f437dbe417287eb65605afa17d1ebc5d3f1bb",
+        "originalName": "katalog.jpeg"
+      }
+    ],
+    "docSha256": "9a3fe3f559130be1d1efd9020c53a4af3f4a036e0b2d6a5b041f92410ddd60d0",
+    "docName": "دستگاه سختی.docx"
+  },
+  {
+    "slug": "sand-filter",
+    "sourceGroup": "5",
+    "assets": [
+      {
+        "filename": "sand-filter/sand-filter-hero-eec9f693ae.webp",
+        "role": "hero",
+        "alt": "تصویر مرجع فیلتر شنی از مستندات چرخابان",
+        "originalSha256": "eec9f693aee6353029fd5dd760111aa7c46c88c86d88cd776bf5c429d8f8afe8",
+        "originalName": "عکس.jpeg"
+      },
+      {
+        "filename": "sand-filter/sand-filter-diagram-fbab16c866.webp",
+        "role": "diagram",
+        "alt": "نمودار مرجع عملکرد فیلتر شنی از مستندات چرخابان",
+        "originalSha256": "fbab16c866a9449a096a39767a81621296cc44b9818ad29842870098a8dff5b7",
+        "originalName": "عملکرد.jpeg"
+      },
+      {
+        "filename": "sand-filter/sand-filter-catalogue-4bf9565d9b.webp",
+        "role": "catalogue",
+        "alt": "برگه مشخصات ارسالی فیلتر شنی از مستندات چرخابان",
+        "originalSha256": "4bf9565d9b3d16dc8322ca3cf3c6d8293ca5a15125ed93dbed1626c49f102f22",
+        "originalName": "کاتالوگ.jpeg"
+      }
+    ],
+    "docSha256": "53f9c1a601660231e3dd3bf2325692cca2618afb0af88f4aab92fe15a2e5ac45",
+    "docName": "فیلتر شنی.docx"
+  },
+  {
+    "slug": "activated-carbon-filter",
+    "sourceGroup": "6",
+    "assets": [
+      {
+        "filename": "activated-carbon-filter/activated-carbon-filter-hero-555c1e69ba.webp",
+        "role": "hero",
+        "alt": "تصویر مرجع فیلتر کربن اکتیو از مستندات چرخابان",
+        "originalSha256": "555c1e69bab4aa77e4d36b71b654ec1b39968b70b9de343257d09cb203a86c88",
+        "originalName": "عکس.jpeg"
+      },
+      {
+        "filename": "activated-carbon-filter/activated-carbon-filter-diagram-d458d98e84.webp",
+        "role": "diagram",
+        "alt": "نمودار مرجع عملکرد فیلتر کربن اکتیو از مستندات چرخابان",
+        "originalSha256": "d458d98e840d1b9db71b37363c84fbb2539af6cfcdcf75663df9a8895bef5302",
+        "originalName": "عملکرد.jpeg"
+      },
+      {
+        "filename": "activated-carbon-filter/activated-carbon-filter-catalogue-9c9bcfc58b.webp",
+        "role": "catalogue",
+        "alt": "برگه مشخصات ارسالی فیلتر کربن اکتیو از مستندات چرخابان",
+        "originalSha256": "9c9bcfc58b5a6f0d9cfa1d2c4d6dc1ebda739522e414b91ebcfa56f1a4fe7ece",
+        "originalName": "کاتالوگ.jpeg"
+      }
+    ],
+    "docSha256": "20a8f0a8d147a43d671ade376867573922b442622e4943d1dbd47d57031627c3",
+    "docName": "فیلتر کربن اکتیو.docx"
+  },
+  {
+    "slug": "chlorination-package",
+    "sourceGroup": "7",
+    "assets": [
+      {
+        "filename": "chlorination-package/chlorination-package-hero-17b6e24a29.webp",
+        "role": "hero",
+        "alt": "تصویر مرجع پکیج کلرزنی از مستندات چرخابان",
+        "originalSha256": "17b6e24a29a8bf70dfd5616d262154b0ce39455508744a02f9e58c01a5c1e543",
+        "originalName": "عکس.jpeg"
+      },
+      {
+        "filename": "chlorination-package/chlorination-package-diagram-e1fdfe775e.webp",
+        "role": "diagram",
+        "alt": "نمودار مرجع عملکرد پکیج کلرزنی از مستندات چرخابان",
+        "originalSha256": "e1fdfe775e38565807c6d6af36cbd83d2d5346f4a1c1d47e88277fdace71ed7a",
+        "originalName": "Gemini_Generated_Image_ikkrvaikkrvaikkr.jpeg"
+      },
+      {
+        "filename": "chlorination-package/chlorination-package-catalogue-4ec573032e.webp",
+        "role": "catalogue",
+        "alt": "برگه مشخصات ارسالی پکیج کلرزنی از مستندات چرخابان",
+        "originalSha256": "4ec573032e3320eae924fc952dabb798b1bf836faa110a16e855b158d8eb91fd",
+        "originalName": "کاتالوگ.jpeg"
+      }
+    ],
+    "docSha256": "25b8484deccb2e8a3e18df8dcdf6409e8b85d8feedb5f2894dcdbded8f6fbdde",
+    "docName": "پکیج کلرزنی.docx"
+  },
+  {
+    "slug": "ro-membrane",
+    "sourceGroup": "8",
+    "assets": [
+      {
+        "filename": "ro-membrane/ro-membrane-hero-c621f6a925.webp",
+        "role": "hero",
+        "alt": "تصویر مرجع ممبران اسمز معکوس از مستندات چرخابان",
+        "originalSha256": "c621f6a925d2c73a2c9e49a614e35c02e1d9cd797dd24ea24fcd41c3f3294e58",
+        "originalName": "عکس واقعی.jpeg"
+      },
+      {
+        "filename": "ro-membrane/ro-membrane-diagram-4ecd8d2bb5.webp",
+        "role": "diagram",
+        "alt": "نمودار مرجع عملکرد ممبران اسمز معکوس از مستندات چرخابان",
+        "originalSha256": "4ecd8d2bb50802e210d31e5345a6e119e52dab305bd3547ca571f333a5f86868",
+        "originalName": "عملکرد.jpeg"
+      },
+      {
+        "filename": "ro-membrane/ro-membrane-catalogue-daedf0bab4.webp",
+        "role": "catalogue",
+        "alt": "برگه مشخصات ارسالی ممبران اسمز معکوس از مستندات چرخابان",
+        "originalSha256": "daedf0bab4903885290221f3f63c5cdda3c2840f0103c0e65bca68839034f031",
+        "originalName": "katalog.jpeg"
+      }
+    ],
+    "docSha256": "6f8712b64e8b112e900ad5b64ed1a4135f28209260851dcfb116cee8d8f5b883",
+    "docName": "فیلتر ممبران.docx"
+  },
+  {
+    "slug": "cartridge-filter-housing",
+    "sourceGroup": "9",
+    "assets": [
+      {
+        "filename": "cartridge-filter-housing/cartridge-filter-housing-hero-809448396c.webp",
+        "role": "hero",
+        "alt": "تصویر مرجع هوزینگ و فیلتر کارتریجی از مستندات چرخابان",
+        "originalSha256": "809448396c796eafa97f169a1b27b484f7b406233b21d4583ec788613dcd27e3",
+        "originalName": "عکس.jpeg"
+      },
+      {
+        "filename": "cartridge-filter-housing/cartridge-filter-housing-catalogue-7be643a310.webp",
+        "role": "catalogue",
+        "alt": "برگه مشخصات ارسالی هوزینگ و فیلتر کارتریجی از مستندات چرخابان",
+        "originalSha256": "7be643a31087e8011c607ed7145352e880fe818c964f0c08c03fa24200b0a91a",
+        "originalName": "کاتالوگ.jpeg"
+      }
+    ],
+    "docSha256": "3cb97b03ec89e6f4157d1ee7fff9d66ab2a09cac168cdd3de549023e665a5e2f",
+    "docName": "هوزینگ و فیلتر کارتریجی.docx"
+  }
+]

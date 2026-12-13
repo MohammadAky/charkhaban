@@ -27,3 +27,7 @@ node_modules/
 !.env.example
 
 *.log
+
+# Original incoming archives stay local; reviewed content and web assets are tracked.
+/New folder/
+/.content-backups/

@@ -281,6 +281,11 @@ body { color: var(--site-ink); background: var(--site-white); }
 .site-specifications dt { font-weight: 750; line-height: 1.6; }
 .site-specifications dd { color: var(--site-muted); line-height: 1.7; overflow-wrap: anywhere; }
 .site-gallery-photo { aspect-ratio: 4 / 3; border-radius: .65rem; }
+.site-reference-image { display: block; min-width: 0; border: 1px solid var(--site-line); border-radius: .7rem; overflow: hidden; background: var(--site-surface); }
+.site-reference-image .site-gallery-photo { border-radius: 0; }
+.site-reference-image img { object-fit: contain; }
+.site-reference-image > span { display: block; padding: .8rem 1rem; color: var(--site-muted); font-size: .82rem; line-height: 1.8; }
+.site-reference-image:hover { border-color: var(--site-teal); }
 .site-article-photo, .site-about-photo { border-radius: .85rem; aspect-ratio: 2.48; margin-inline: auto; margin-block-end: 2rem; max-width: 62rem; }
 .site-about-photo { aspect-ratio: 2.33; }
 .site-post-date { display: inline-block; color: var(--site-muted); font-size: .86rem; margin-block-start: 1rem; }

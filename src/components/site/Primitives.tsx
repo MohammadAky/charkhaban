@@ -115,7 +115,10 @@ export function Gallery({ images }: { images?: { image: Media | number; id?: str
   return <section className="site-section site-container">
     <SectionHeading title={labels.gallery} />
     <div className="site-grid site-grid--three">{media.map((image) =>
-      <Photo key={image.id} media={image} sizes="(max-width: 700px) 100vw, 33vw" className="site-gallery-photo" />
+      <a key={image.id} href={image.url!} target="_blank" rel="noopener noreferrer" className="site-reference-image" aria-label={`${labels.viewReferenceImage}: ${image.alt}`}>
+        <Photo media={image} sizes="(max-width: 700px) 100vw, 33vw" className="site-gallery-photo" />
+        <span>{image.alt}</span>
+      </a>
     )}</div>
   </section>
 }
