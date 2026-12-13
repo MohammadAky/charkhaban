@@ -224,6 +224,8 @@ export interface Page {
      */
     image?: (number | null) | Media;
     description?: string | null;
+    canonical?: string | null;
+    noIndex?: boolean | null;
   };
   publishedAt?: string | null;
   /**
@@ -296,6 +298,8 @@ export interface Post {
      */
     image?: (number | null) | Media;
     description?: string | null;
+    canonical?: string | null;
+    noIndex?: boolean | null;
   };
   publishedAt?: string | null;
   authors?: (number | User)[] | null;
@@ -1331,6 +1335,8 @@ export interface PagesSelect<T extends boolean = true> {
         title?: T;
         image?: T;
         description?: T;
+        canonical?: T;
+        noIndex?: T;
       };
   publishedAt?: T;
   generateSlug?: T;
@@ -1440,6 +1446,8 @@ export interface PostsSelect<T extends boolean = true> {
         title?: T;
         image?: T;
         description?: T;
+        canonical?: T;
+        noIndex?: T;
       };
   publishedAt?: T;
   authors?: T;

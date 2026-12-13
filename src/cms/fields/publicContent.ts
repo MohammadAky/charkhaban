@@ -19,6 +19,15 @@ export const publicSEO: Field = {
   ],
 }
 
+export const seoIndexabilityFields: Field[] = [
+  {
+    name: 'canonical',
+    type: 'text',
+    validate: (value: string | null | undefined) => !value || /^https?:\/\//.test(value) || 'Use an absolute HTTP or HTTPS URL.',
+  },
+  { name: 'noIndex', type: 'checkbox', defaultValue: false },
+]
+
 export const publicVersions = {
   drafts: { autosave: { interval: 800 }, schedulePublish: true },
   maxPerDoc: 30,

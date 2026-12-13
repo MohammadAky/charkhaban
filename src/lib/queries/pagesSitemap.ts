@@ -1,14 +1,15 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
+import { getCachedGlobal } from './globals'
+import { createSitemapEntry, encodedSlugPath, normalizeSiteOrigin, type SitemapEntry } from './sitemap'
+import { getServerSideURL } from '@/utilities/getURL'
 
 export const getPagesSitemap = unstable_cache(
   async () => {
     const payload = await getPayload({ config })
-    const SITE_URL =
-      process.env.NEXT_PUBLIC_SERVER_URL ||
-      process.env.VERCEL_PROJECT_PRODUCTION_URL ||
-      'https://charkhab.com'
+    const settings = await getCachedGlobal('site-settings', 1)()
+    const origin = normalizeSiteOrigin(settings.canonicalOrigin, getServerSideURL())
 
     const results = await payload.find({
       collection: 'pages',
@@ -26,33 +27,23 @@ export const getPagesSitemap = unstable_cache(
       select: {
         slug: true,
         updatedAt: true,
+        meta: { canonical: true, noIndex: true },
       },
     })
 
-    const dateFallback = new Date().toISOString()
+    const defaultSitemap: SitemapEntry[] = [{ loc: new URL('/posts', origin).href }]
 
-    const defaultSitemap = [
-      {
-        loc: `${SITE_URL}/posts`,
-        lastmod: dateFallback,
-      },
-    ]
-
-    const sitemap = results.docs
-      ? results.docs
-          .filter((page) => Boolean(page?.slug) && !['about', 'services', 'contact', 'projects', 'products'].includes(page.slug || ''))
-          .map((page) => {
-            return {
-              loc: page?.slug === 'home' ? `${SITE_URL}/` : `${SITE_URL}/${page?.slug}`,
-              lastmod: page.updatedAt || dateFallback,
-            }
-          })
-      : []
+    const sitemap = results.docs.flatMap((page) => {
+      if (!page.slug || ['about', 'services', 'contact', 'projects', 'products'].includes(page.slug)) return []
+      const path = page.slug === 'home' ? '/' : encodedSlugPath('', page.slug)
+      const entry = createSitemapEntry(origin, path, page)
+      return entry ? [entry] : []
+    })
 
     return [...defaultSitemap, ...sitemap]
   },
   ['pages-sitemap'],
   {
-    tags: ['pages-sitemap'],
+    tags: ['pages-sitemap', 'global_site-settings'],
   },
 )

@@ -116,6 +116,21 @@ describe('content authorization against a dedicated PostgreSQL database', () => 
     expect(params).not.toContainEqual({ slug: `${prefix}-draft` })
   })
 
+  it('persists SEO indexing controls and excludes noncanonical or noindex pages from the sitemap', async () => {
+    const { getPagesSitemap } = await import('../../src/lib/queries/pagesSitemap')
+    const containsPage = async () => (await getPagesSitemap()).some(entry => new URL(entry.loc).pathname === `/${prefix}-published`)
+    try {
+      await payload.update({ collection: 'pages', id: publishedID, locale: 'fa', context, data: { meta: { noIndex: true } } })
+      expect(await containsPage()).toBe(false)
+      await payload.update({ collection: 'pages', id: publishedID, locale: 'fa', context, data: { meta: { noIndex: false, canonical: 'https://other.example/page' } } })
+      expect(await containsPage()).toBe(false)
+      await payload.update({ collection: 'pages', id: publishedID, locale: 'fa', context, data: { meta: { canonical: null } } })
+      expect(await containsPage()).toBe(true)
+    } finally {
+      await payload.update({ collection: 'pages', id: publishedID, locale: 'fa', context, data: { meta: { noIndex: false, canonical: null } } })
+    }
+  })
+
   it('resolves private redirect routing fields server-side while denying public API access', async () => {
     const from = `/${prefix}-legacy`
     const redirect = await payload.create({ collection: 'redirects', user: admin,

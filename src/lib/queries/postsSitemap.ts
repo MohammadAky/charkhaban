@@ -1,14 +1,15 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
+import { getCachedGlobal } from './globals'
+import { createSitemapEntry, encodedSlugPath, normalizeSiteOrigin } from './sitemap'
+import { getServerSideURL } from '@/utilities/getURL'
 
 export const getPostsSitemap = unstable_cache(
   async () => {
     const payload = await getPayload({ config })
-    const SITE_URL =
-      process.env.NEXT_PUBLIC_SERVER_URL ||
-      process.env.VERCEL_PROJECT_PRODUCTION_URL ||
-      'https://charkhab.com'
+    const settings = await getCachedGlobal('site-settings', 1)()
+    const origin = normalizeSiteOrigin(settings.canonicalOrigin, getServerSideURL())
 
     const results = await payload.find({
       collection: 'posts',
@@ -26,24 +27,21 @@ export const getPostsSitemap = unstable_cache(
       select: {
         slug: true,
         updatedAt: true,
+        meta: { canonical: true, noIndex: true },
       },
     })
 
-    const dateFallback = new Date().toISOString()
-
-    const sitemap = results.docs
-      ? results.docs
-          .filter((post) => Boolean(post?.slug))
-          .map((post) => ({
-            loc: `${SITE_URL}/posts/${post?.slug}`,
-            lastmod: post.updatedAt || dateFallback,
-          }))
-      : []
+    const sitemap = results.docs.flatMap((post) => {
+      if (!post.slug) return []
+      const path = encodedSlugPath('/posts', post.slug)
+      const entry = createSitemapEntry(origin, path, post)
+      return entry ? [entry] : []
+    })
 
     return sitemap
   },
   ['posts-sitemap'],
   {
-    tags: ['posts-sitemap'],
+    tags: ['posts-sitemap', 'global_site-settings'],
   },
 )

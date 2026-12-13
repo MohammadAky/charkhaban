@@ -10,6 +10,7 @@ import {
 } from '@payloadcms/richtext-lexical'
 
 import { contentAccess, ownerField, protectContent } from '@/cms/access/content'
+import { seoIndexabilityFields } from '@/cms/fields/publicContent'
 import { Banner } from '@/cms/blocks/Banner/config'
 import { Code } from '@/cms/blocks/Code/config'
 import { MediaBlock } from '@/cms/blocks/MediaBlock/config'
@@ -146,6 +147,7 @@ export const Posts: CollectionConfig<'posts'> = {
             }),
 
             MetaDescriptionField({}),
+            ...seoIndexabilityFields,
             PreviewField({
               // if the `generateUrl` function is configured
               hasGenerateFn: true,

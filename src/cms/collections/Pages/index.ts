@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { contentAccess, ownerField, protectContent } from '@/cms/access/content'
+import { seoIndexabilityFields } from '@/cms/fields/publicContent'
 import { Archive } from '@/cms/blocks/ArchiveBlock/config'
 import { CallToAction } from '@/cms/blocks/CallToAction/config'
 import { Content } from '@/cms/blocks/Content/config'
@@ -95,6 +96,7 @@ export const Pages: CollectionConfig<'pages'> = {
             }),
 
             MetaDescriptionField({}),
+            ...seoIndexabilityFields,
             PreviewField({
               // if the `generateUrl` function is configured
               hasGenerateFn: true,
