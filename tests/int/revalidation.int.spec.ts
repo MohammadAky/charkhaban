@@ -1,13 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PayloadRequest, SanitizedCollectionConfig } from 'payload'
 import { revalidateDelete, revalidatePage } from '../../src/cms/collections/Pages/hooks/revalidatePage'
-import { revalidateRedirects } from '../../src/cms/hooks/revalidateRedirects'
+import { revalidateRedirectDelete, revalidateRedirects } from '../../src/cms/hooks/revalidateRedirects'
 
 const cache = vi.hoisted(() => ({ path: vi.fn(), tag: vi.fn() }))
 vi.mock('next/cache', () => ({ revalidatePath: cache.path, revalidateTag: cache.tag }))
 
 const collection = { slug: 'pages' } as SanitizedCollectionConfig
-const request = (disabled = false) => ({ context: { disableRevalidate: disabled } }) as unknown as PayloadRequest
+const request = (disabled = false) => ({
+  context: { disableRevalidate: disabled },
+  payload: { logger: { info: vi.fn() } },
+}) as unknown as PayloadRequest
 
 // Request and collection plumbing are omitted at this hook boundary. The hooks
 // consume the document and request context, and never query the database.
@@ -28,22 +31,26 @@ describe('page publication revalidation', () => {
     expect(cache.path).toHaveBeenCalledWith('/old-slug')
     expect(cache.path).toHaveBeenCalledWith('/new-slug')
     expect(cache.path).toHaveBeenCalledWith('/')
-    expect(cache.tag).toHaveBeenCalledWith('pages', 'max')
-    expect(cache.tag).toHaveBeenCalledWith('pages-sitemap', 'max')
+    expect(cache.tag).toHaveBeenCalledWith('pages_1', { expire: 0 })
+    expect(cache.tag).toHaveBeenCalledWith('pages', { expire: 0 })
+    expect(cache.tag).toHaveBeenCalledWith('pages-sitemap', { expire: 0 })
   })
 
   it('invalidates the formerly published URL when unpublishing', () => {
     change('private-slug', 'draft', 'public-slug', 'published')
     expect(cache.path).toHaveBeenCalledWith('/public-slug')
     expect(cache.path).not.toHaveBeenCalledWith('/private-slug')
-    expect(cache.tag).toHaveBeenCalledWith('pages-sitemap', 'max')
+    expect(cache.tag).toHaveBeenCalledWith('pages_1', { expire: 0 })
+    expect(cache.tag).toHaveBeenCalledWith('pages-sitemap', { expire: 0 })
   })
 
   it('invalidates a deleted page URL and shared content', () => {
     revalidateDelete({ collection, context: {}, id: 1, doc: { id: 1, slug: 'deleted-page' }, req: request() })
     expect(cache.path).toHaveBeenCalledWith('/deleted-page')
     expect(cache.path).toHaveBeenCalledWith('/')
-    expect(cache.tag).toHaveBeenCalledWith('pages', 'max')
+    expect(cache.tag).toHaveBeenCalledWith('pages_1', { expire: 0 })
+    expect(cache.tag).toHaveBeenCalledWith('pages', { expire: 0 })
+    expect(cache.tag).toHaveBeenCalledWith('pages-sitemap', { expire: 0 })
   })
 
   it('leaves unpublished draft updates out of the public cache', () => {
@@ -74,4 +81,21 @@ it('skips redirect revalidation for a fixture created outside a Next request', a
 
   expect(result).toBe(doc)
   expect(cache.tag).not.toHaveBeenCalled()
+})
+
+it('expires redirect lookup data after redirect changes and deletions', async () => {
+  const doc = { id: 2, from: '/legacy' }
+  const args = {
+    collection: { slug: 'redirects' } as SanitizedCollectionConfig,
+    context: {},
+    doc,
+    req: request(),
+  }
+
+  await revalidateRedirects({ ...args, data: doc, operation: 'update', previousDoc: doc })
+  await revalidateRedirectDelete({ ...args, id: doc.id })
+
+  expect(cache.tag).toHaveBeenCalledTimes(2)
+  expect(cache.tag).toHaveBeenNthCalledWith(1, 'redirects', { expire: 0 })
+  expect(cache.tag).toHaveBeenNthCalledWith(2, 'redirects', { expire: 0 })
 })
