@@ -8,6 +8,8 @@ import { Pagination } from '@/components/Pagination'
 import React from 'react'
 import PageClient from './page.client'
 import { notFound } from 'next/navigation'
+import { Breadcrumbs, Heading } from '@/components/Site'
+import { generateMeta } from '@/utilities/generateMeta'
 
 export const revalidate = 600
 
@@ -22,16 +24,13 @@ export default async function Page({ params: paramsPromise }: Args) {
   const sanitizedPageNumber = Number(pageNumber)
   if (!Number.isInteger(sanitizedPageNumber) || sanitizedPageNumber < 1) notFound()
   const posts = await getPostsPage(sanitizedPageNumber)
-  if (posts.totalPages > 0 && sanitizedPageNumber > posts.totalPages) notFound()
+  if (sanitizedPageNumber > Math.max(1, posts.totalPages)) notFound()
 
   return (
-    <div className="pt-24 pb-24">
+    <div className="site-wrap site-page">
       <PageClient />
-      <div className="container mb-16">
-        <div className="prose dark:prose-invert max-w-none">
-          <h1>{getDictionary('fa').articles}</h1>
-        </div>
-      </div>
+      <Breadcrumbs trail={[{ title: getDictionary('fa').articles, href: '/posts' }, { title: new Intl.NumberFormat('fa').format(sanitizedPageNumber) }]} />
+      <Heading title={getDictionary('fa').articles} />
 
       <div className="container mb-8">
         <PageRange
@@ -55,9 +54,10 @@ export default async function Page({ params: paramsPromise }: Args) {
 
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { pageNumber } = await paramsPromise
-  return {
-    title: `چرخابان | مقالات Page ${pageNumber || ''}`,
-  }
+  const dictionary = getDictionary('fa')
+  const page = Number(pageNumber)
+  const label = `${dictionary.articles} · ${new Intl.NumberFormat('fa').format(page)}`
+  return generateMeta({ doc: { title: label, excerpt: dictionary.articlesTitle }, path: page === 1 ? '/posts' : `/posts/page/${page}` })
 }
 
 export { getPostsPaginationParams as generateStaticParams } from '@/lib/queries/content'

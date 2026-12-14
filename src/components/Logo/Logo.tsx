@@ -1,15 +1,25 @@
+import Image from 'next/image'
 import clsx from 'clsx'
-import React from 'react'
+import { copy } from '@/lib/site'
 
-interface Props {
+export function Logo({
+  className,
+}: {
   className?: string
   loading?: 'lazy' | 'eager'
   priority?: 'auto' | 'high' | 'low'
+}) {
+  return (
+    <span className={clsx('site-logo', className)}>
+      <span className="site-logo-mark">
+        <Image src="/brand/logo.png" alt="" fill sizes="38px" />
+      </span>
+      <span>
+        {copy.brandName}
+        <small lang="en" dir="ltr">
+          CHARKHABAN
+        </small>
+      </span>
+    </span>
+  )
 }
-
-export const Logo = ({ className }: Props) => (
-  <span className={clsx('flex items-center gap-2 font-bold text-xl text-brand', className)}>
-    <span aria-hidden className="inline-block h-3 w-3 rounded-full bg-brand" />
-    CHARKHABAN
-  </span>
-)

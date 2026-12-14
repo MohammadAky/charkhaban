@@ -13,6 +13,8 @@ import { PostHero } from '@/heros/PostHero'
 import { generateMeta } from '@/utilities/generateMeta'
 import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
+import { Breadcrumbs } from '@/components/Site'
+import { copy } from '@/lib/site'
 
 export { getPostStaticParams as generateStaticParams } from '@/lib/queries/content'
 
@@ -25,15 +27,13 @@ type Args = {
 export default async function Post({ params: paramsPromise }: Args) {
   const { isEnabled: draft } = await draftMode()
   const { slug = '' } = await paramsPromise
-  // Decode to support slugs with special characters
-  const decodedSlug = decodeURIComponent(slug)
-  const url = '/posts/' + decodedSlug
-  const post = await getPostBySlug({ slug: decodedSlug })
+  const url = '/posts/' + slug
+  const post = await getPostBySlug({ slug })
 
   if (!post) return <PayloadRedirects url={url} />
 
   return (
-    <article className="pt-16 pb-16">
+    <article className="site-wrap site-page">
       <PageClient />
 
       {/* Allows redirects for valid pages too */}
@@ -41,6 +41,7 @@ export default async function Post({ params: paramsPromise }: Args) {
 
       {draft && <LivePreviewListener />}
 
+      <Breadcrumbs trail={[{ title: copy.articles, href: '/posts' }, { title: post.title }]} />
       <PostHero post={post} />
 
       <div className="flex flex-col items-center gap-4 pt-8">
@@ -60,9 +61,7 @@ export default async function Post({ params: paramsPromise }: Args) {
 
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { slug = '' } = await paramsPromise
-  // Decode to support slugs with special characters
-  const decodedSlug = decodeURIComponent(slug)
-  const post = await getPostBySlug({ slug: decodedSlug })
+  const post = await getPostBySlug({ slug })
 
   return generateMeta({ doc: post, collection: 'posts' })
 }
