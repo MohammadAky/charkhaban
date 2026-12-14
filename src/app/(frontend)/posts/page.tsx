@@ -7,6 +7,8 @@ import { PageRange } from '@/components/PageRange'
 import { Pagination } from '@/components/Pagination'
 import React from 'react'
 import PageClient from './page.client'
+import { Breadcrumbs, Heading } from '@/components/Site'
+import { generateMeta } from '@/utilities/generateMeta'
 
 export const dynamic = 'force-static'
 export const revalidate = 600
@@ -15,13 +17,10 @@ export default async function Page() {
   const posts = await getPostsIndex()
 
   return (
-    <div className="pt-24 pb-24">
+    <div className="site-wrap site-page">
       <PageClient />
-      <div className="container mb-16">
-        <div className="prose dark:prose-invert max-w-none">
-          <h1>{getDictionary('fa').articles}</h1>
-        </div>
-      </div>
+      <Breadcrumbs trail={[{ title: getDictionary('fa').articles }]} />
+      <Heading title={getDictionary('fa').articles} />
 
       <div className="container mb-8">
         <PageRange
@@ -32,7 +31,8 @@ export default async function Page() {
         />
       </div>
 
-      <CollectionArchive posts={posts.docs} />
+      {posts.docs.length ? <CollectionArchive posts={posts.docs} />
+        : <p className="site-empty site-glass">{getDictionary('fa').articlesEmpty}</p>}
 
       <div className="container">
         {posts.totalPages > 1 && posts.page && (
@@ -43,8 +43,7 @@ export default async function Page() {
   )
 }
 
-export function generateMetadata(): Metadata {
-  return {
-    title: `چرخابان | مقالات`,
-  }
+export function generateMetadata(): Promise<Metadata> {
+  const dictionary = getDictionary('fa')
+  return generateMeta({ doc: { title: dictionary.articles, excerpt: dictionary.articlesTitle }, path: '/posts' })
 }

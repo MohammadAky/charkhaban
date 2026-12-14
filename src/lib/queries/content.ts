@@ -3,7 +3,7 @@ import { getPayload } from 'payload'
 import { draftMode, headers } from 'next/headers'
 import { cache } from 'react'
 
-const previewContext = cache(async () => {
+export const getPreviewContext = cache(async () => {
   const { isEnabled } = await draftMode()
   if (!isEnabled) return { draft: false, user: null }
   const payload = await getPayload({ config: configPromise })
@@ -37,7 +37,7 @@ export async function getPageStaticParams() {
 }
 
 export const getPageBySlug = cache(async ({ slug }: { slug: string }) => {
-  const { draft, user } = await previewContext()
+  const { draft, user } = await getPreviewContext()
 
   const payload = await getPayload({ config: configPromise })
 
@@ -81,7 +81,7 @@ export async function getPostStaticParams() {
 }
 
 export const getPostBySlug = cache(async ({ slug }: { slug: string }) => {
-  const { draft, user } = await previewContext()
+  const { draft, user } = await getPreviewContext()
 
   const payload = await getPayload({ config: configPromise })
 

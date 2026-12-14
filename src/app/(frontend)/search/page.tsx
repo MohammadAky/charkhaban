@@ -1,45 +1,51 @@
-import { searchPosts } from '@/lib/queries/content'
-import type { Metadata } from 'next/types'
-
+import type { Metadata } from 'next'
 import { CollectionArchive } from '@/components/CollectionArchive'
-import React from 'react'
-import { Search } from '@/search/Component'
-import PageClient from './page.client'
-import { CardPostData } from '@/components/Card'
+import { Breadcrumbs, Heading } from '@/components/Site'
+import type { CardPostData } from '@/components/Card'
+import { searchPosts } from '@/lib/queries/content'
+import { copy } from '@/lib/site'
 
-type Args = {
-  searchParams: Promise<{
-    q: string
-  }>
-}
-export default async function Page({ searchParams: searchParamsPromise }: Args) {
-  const { q: query } = await searchParamsPromise
-  const posts = await searchPosts(query)
+type Args = { searchParams: Promise<{ q?: string | string[] }> }
+
+export default async function SearchPage({ searchParams }: Args) {
+  const { q } = await searchParams
+  const query = typeof q === 'string' ? q.trim().slice(0, 100) : ''
+  const posts = query ? await searchPosts(query) : null
 
   return (
-    <div className="pt-24 pb-24">
-      <PageClient />
-      <div className="container mb-16">
-        <div className="prose dark:prose-invert max-w-none text-center">
-          <h1 className="mb-8 lg:mb-16">Search</h1>
-
-          <div className="max-w-[50rem] mx-auto">
-            <Search />
-          </div>
-        </div>
-      </div>
-
-      {posts.totalDocs > 0 ? (
-        <CollectionArchive posts={posts.docs as CardPostData[]} />
-      ) : (
-        <div className="container">No results found.</div>
-      )}
+    <div className="site-wrap site-page">
+      <Breadcrumbs trail={[{ title: copy.search }]} />
+      <Heading title={copy.search} />
+      <form action="/search" className="site-search-form">
+        <label className="sr-only" htmlFor="search-query">
+          {copy.search}
+        </label>
+        <input
+          id="search-query"
+          className="site-glass"
+          type="search"
+          name="q"
+          maxLength={100}
+          defaultValue={query}
+          placeholder={copy.searchPlaceholder}
+          required
+        />
+        <button className="site-action site-action-primary" type="submit">
+          {copy.search}
+        </button>
+      </form>
+      {posts &&
+        (posts.totalDocs ? (
+          <CollectionArchive posts={posts.docs as CardPostData[]} />
+        ) : (
+          <p className="site-empty site-glass">{copy.searchEmpty}</p>
+        ))}
     </div>
   )
 }
 
-export function generateMetadata(): Metadata {
-  return {
-    title: `Payload Website Template Search`,
-  }
+export const metadata: Metadata = {
+  title: `${copy.search} | ${copy.brandName}`,
+  description: copy.searchPlaceholder,
+  robots: { index: false, follow: true },
 }

@@ -10,6 +10,7 @@ import { Providers } from '@/providers'
 import { InitTheme } from '@/providers/Theme/InitTheme'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { draftMode } from 'next/headers'
+import { copy } from '@/lib/site'
 
 import './globals.css'
 import { getServerSideURL } from '@/utilities/getURL'
@@ -38,8 +39,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             }}
           />
 
+          <a className="site-skip" href="#main-content">{copy.skipToContent}</a>
           <Header />
-          {children}
+          <main id="main-content" tabIndex={-1}>{children}</main>
           <Footer />
         </Providers>
       </body>
