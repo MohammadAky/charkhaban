@@ -6,6 +6,8 @@ import React from 'react'
 import type { Page, Post } from '@/payload-types'
 
 type CMSLinkType = {
+  ariaCurrent?: 'page' | 'location'
+  onClick?: React.MouseEventHandler<HTMLAnchorElement>
   appearance?: 'inline' | ButtonProps['variant']
   children?: React.ReactNode
   className?: string
@@ -20,25 +22,25 @@ type CMSLinkType = {
   url?: string | null
 }
 
+export function getCMSLinkHref({ type, reference, url }: CMSLinkType) {
+  if (type !== 'reference' || typeof reference?.value !== 'object' || !reference.value.slug) return url
+  const slug = encodeURIComponent(reference.value.slug)
+  return reference.relationTo === 'posts' ? `/posts/${slug}` : slug === 'home' ? '/' : `/${slug}`
+}
+
 export const CMSLink: React.FC<CMSLinkType> = (props) => {
   const {
-    type,
+    ariaCurrent,
+    onClick,
     appearance = 'inline',
     children,
     className,
     label,
     newTab,
-    reference,
     size: sizeFromProps,
-    url,
   } = props
 
-  const href =
-    type === 'reference' && typeof reference?.value === 'object' && reference.value.slug
-      ? `${reference?.relationTo !== 'pages' ? `/${reference?.relationTo}` : ''}/${
-          reference.value.slug
-        }`
-      : url
+  const href = getCMSLinkHref(props)
 
   if (!href) return null
 
@@ -48,7 +50,7 @@ export const CMSLink: React.FC<CMSLinkType> = (props) => {
   /* Ensure we don't break any styles set by richText */
   if (appearance === 'inline') {
     return (
-      <Link className={cn(className)} href={href || url || ''} {...newTabProps}>
+      <Link className={cn(className)} href={href} aria-current={ariaCurrent} onClick={onClick} {...newTabProps}>
         {label && label}
         {children && children}
       </Link>
@@ -57,7 +59,7 @@ export const CMSLink: React.FC<CMSLinkType> = (props) => {
 
   return (
     <Button asChild className={className} size={size} variant={appearance}>
-      <Link className={cn(className)} href={href || url || ''} {...newTabProps}>
+      <Link className={cn(className)} href={href} aria-current={ariaCurrent} onClick={onClick} {...newTabProps}>
         {label && label}
         {children && children}
       </Link>

@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { getPayload, type Payload, type RequiredDataFromCollectionSlug } from 'payload'
 import { selectTestDatabase } from './database'
+import { seedCompany } from '../../src/cms/seed/company'
 
 export const heading = (text: string) => ({
   root: {
@@ -30,6 +31,7 @@ export async function connectTestPayload(): Promise<Payload> {
 
 export async function seedBrowserFixtures() {
   const payload = await connectTestPayload()
+  await seedCompany(payload)
   const context = { disableRevalidate: true }
   const users = await payload.find({ collection: 'users', limit: 1 })
   if (!users.docs.length) {
@@ -47,6 +49,12 @@ export async function seedBrowserFixtures() {
     } else {
       await payload.create({ collection: 'pages', data, context, locale: 'fa' })
     }
+  }
+  const project = await payload.find({ collection: 'projects', depth: 0, where: { slug: { equals: 'browser-project' } } })
+  if (!project.docs.length) {
+    await payload.create({ collection: 'projects', locale: 'fa', context, data: {
+      title: 'پروژه آزمایشی', slug: 'browser-project', _status: 'published',
+    } })
   }
   await payload.destroy()
 }

@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import './site.css';
 
 @config '../../../tailwind.config.mjs';
 
@@ -218,15 +219,6 @@
   body {
     @apply bg-background text-foreground min-h-[100vh] flex flex-col;
   }
-}
-
-html {
-  opacity: 0;
-}
-
-html[data-theme='dark'],
-html[data-theme='light'] {
-  opacity: initial;
 }
 
 /* احترام به ترجیح کاهش حرکت (UI/UX Pro Max: اولویت دسترسی‌پذیری) */

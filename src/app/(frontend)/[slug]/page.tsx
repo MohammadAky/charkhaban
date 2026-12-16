@@ -11,6 +11,8 @@ import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
 import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
+import { Breadcrumbs, Heading } from '@/components/Site'
+import { permanentRedirect } from 'next/navigation'
 
 export { getPageStaticParams as generateStaticParams } from '@/lib/queries/content'
 
@@ -23,28 +25,33 @@ type Args = {
 export default async function Page({ params: paramsPromise }: Args) {
   const { isEnabled: draft } = await draftMode()
   const { slug = 'home' } = await paramsPromise
-  // Decode to support slugs with special characters
-  const decodedSlug = decodeURIComponent(slug)
-  const url = '/' + decodedSlug
-  const page: RequiredDataFromCollectionSlug<'pages'> | null = await getPageBySlug({
-    slug: decodedSlug,
-  })
+  if (slug === 'home') permanentRedirect('/')
+  const url = '/' + slug
+  const page: RequiredDataFromCollectionSlug<'pages'> | null = await getPageBySlug({ slug })
 
   if (!page) {
     return <PayloadRedirects url={url} />
   }
 
   const { hero, layout } = page
+  const heroNodes = hero.richText?.root.children || []
+  const hasTitle = heroNodes.some((node) => node.type === 'heading' && node.tag === 'h1')
+  const firstLine = heroNodes[0]
+  const repeatsTitle = heroNodes.length === 1 && firstLine?.type === 'paragraph' &&
+    Array.isArray(firstLine.children) && firstLine.children.length === 1 &&
+    firstLine.children[0]?.text === page.title
 
   return (
-    <article className="pt-16 pb-24">
+    <article className="site-wrap site-page">
       <PageClient />
       {/* Allows redirects for valid pages too */}
       <PayloadRedirects disableNotFound url={url} />
 
       {draft && <LivePreviewListener />}
 
-      <RenderHero {...hero} />
+      <Breadcrumbs trail={[{ title: page.title }]} />
+      {!hasTitle && <Heading title={page.title} />}
+      {!(hero.type === 'lowImpact' && repeatsTitle) && <RenderHero {...hero} />}
       <RenderBlocks blocks={layout} />
     </article>
   )
@@ -52,11 +59,7 @@ export default async function Page({ params: paramsPromise }: Args) {
 
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { slug = 'home' } = await paramsPromise
-  // Decode to support slugs with special characters
-  const decodedSlug = decodeURIComponent(slug)
-  const page = await getPageBySlug({
-    slug: decodedSlug,
-  })
+  const page = await getPageBySlug({ slug })
 
   return generateMeta({ doc: page })
 }
