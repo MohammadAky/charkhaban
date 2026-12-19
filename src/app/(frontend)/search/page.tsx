@@ -1,33 +1,51 @@
-import { Search } from 'lucide-react'
-import { ArticleCard } from '@/components/site/Cards'
-import { EmptyState, PageIntro } from '@/components/site/Primitives'
-import { pageMetadata } from '@/components/site/seo'
-import { getDictionary } from '@/lib/i18n'
-import { getSiteSettings } from '@/lib/queries/catalog'
+import type { Metadata } from 'next'
+import { CollectionArchive } from '@/components/CollectionArchive'
+import { Breadcrumbs, Heading } from '@/components/site/Glass'
+import type { CardPostData } from '@/components/Card'
 import { searchPosts } from '@/lib/queries/content'
+import { copy } from '@/lib/site'
 
-const labels = getDictionary('fa')
-type Props = { searchParams: Promise<{ q?: string | string[] }> }
+type Args = { searchParams: Promise<{ q?: string | string[] }> }
 
-export default async function SearchPage({ searchParams }: Props) {
+export default async function SearchPage({ searchParams }: Args) {
   const { q } = await searchParams
   const query = typeof q === 'string' ? q.trim().slice(0, 100) : ''
-  const [results, settings] = await Promise.all([query ? searchPosts(query) : undefined, getSiteSettings()])
-  const posts = results?.docs.flatMap(({ id, slug, title, meta }) => title && slug ? [{ id, slug, title, meta }] : []) ?? []
-  return <>
-    <PageIntro title={labels.search} trail={[{ name: labels.search, path: '/search' }]} settings={settings} />
-    <section className="site-container site-section">
-      <form className="site-search-form" action="/search">
-        <label>{labels.searchQuery}<input name="q" type="search" defaultValue={query} required maxLength={100} /></label>
-        <button className="site-button site-button--primary"><Search size={18} aria-hidden />{labels.searchSubmit}</button>
+  const posts = query ? await searchPosts(query) : null
+
+  return (
+    <div className="site-wrap site-page">
+      <Breadcrumbs trail={[{ title: copy.search }]} />
+      <Heading title={copy.search} />
+      <form action="/search" className="site-search-form">
+        <label className="sr-only" htmlFor="search-query">
+          {copy.search}
+        </label>
+        <input
+          id="search-query"
+          className="site-glass"
+          type="search"
+          name="q"
+          maxLength={100}
+          defaultValue={query}
+          placeholder={copy.searchPlaceholder}
+          required
+        />
+        <button className="site-action site-action-primary" type="submit">
+          {copy.search}
+        </button>
       </form>
-      {query && (posts.length > 0
-        ? <div className="site-grid site-grid--three">{posts.map((post) => <ArticleCard key={post.id} post={post} />)}</div>
-        : <EmptyState description={labels.searchEmpty} />)}
-    </section>
-  </>
+      {posts &&
+        (posts.totalDocs ? (
+          <CollectionArchive posts={posts.docs as CardPostData[]} />
+        ) : (
+          <p className="site-empty site-glass">{copy.searchEmpty}</p>
+        ))}
+    </div>
+  )
 }
 
-export async function generateMetadata() {
-  return pageMetadata({ title: labels.search, description: labels.articlesDescription, path: '/search', settings: await getSiteSettings(), noIndex: true })
+export const metadata: Metadata = {
+  title: `${copy.search} | ${copy.brandName}`,
+  description: copy.searchPlaceholder,
+  robots: { index: false, follow: true },
 }

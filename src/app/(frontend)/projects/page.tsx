@@ -1,25 +1,50 @@
-import { ProjectCard } from '@/components/site/Cards'
-import { ActionLink, EmptyState, InquiryBand, PageIntro } from '@/components/site/Primitives'
-import { pageMetadata } from '@/components/site/seo'
-import { getDictionary } from '@/lib/i18n'
-import { getProjects, getSiteSettings } from '@/lib/queries/catalog'
+import Link from 'next/link'
+import { ArrowDownLeft } from 'lucide-react'
+import { Breadcrumbs, Heading, SiteImage } from '@/components/site/Glass'
+import { getProjects } from '@/lib/queries/catalog'
+import { copy, mediaDocument, projectPath } from '@/lib/site'
+import { generateMeta } from '@/utilities/generateMeta'
 
-const labels = getDictionary('fa')
-const path = '/projects'
+export const revalidate = 600
 
-export default async function ProjectsPage() {
-  const [projects, settings] = await Promise.all([getProjects(), getSiteSettings()])
-  return <>
-    <PageIntro title={labels.projectsTitle} description={labels.projectsDescription} trail={[{ name: labels.projects, path }]} settings={settings} />
-    <section className="site-section site-container">
-      {projects.length > 0
-        ? <div className="site-grid site-grid--three">{projects.map((project) => <ProjectCard key={project.id} project={project} />)}</div>
-        : <EmptyState description={labels.projectsEmpty}><ActionLink href="/services" variant="secondary">{labels.services}</ActionLink></EmptyState>}
-    </section>
-    <InquiryBand />
-  </>
+export function generateMetadata() {
+  return generateMeta({
+    doc: { title: copy.projects, excerpt: copy.projectsDescription },
+    path: '/projects',
+  })
 }
 
-export async function generateMetadata() {
-  return pageMetadata({ title: labels.projectsTitle, description: labels.projectsDescription, path, settings: await getSiteSettings() })
+export default async function Projects() {
+  const projects = (await getProjects()).filter(({ slug }) => slug)
+  return (
+    <div className="site-wrap site-page">
+      <Breadcrumbs trail={[{ title: copy.projects }]} />
+      <Heading title={copy.projectsTitle} description={copy.projectsDescription} />
+      {projects.length ? (
+        <div className="site-card-grid">
+          {projects.map((project) => (
+            <article className="site-card site-glass" key={project.id}>
+              <Link className="site-card-link" href={projectPath(project.slug || '')}>
+                {mediaDocument(project.heroImage) && (
+                  <div className="site-card-image">
+                    <SiteImage resource={project.heroImage} sizes="(max-width: 700px) 90vw, 45vw" />
+                  </div>
+                )}
+                <div className="site-card-content">
+                  <h2>{project.title}</h2>
+                  <p>{project.excerpt || project.scope}</p>
+                  <span className="site-card-action">
+                    {copy.learnMore}
+                    <ArrowDownLeft size={20} aria-hidden />
+                  </span>
+                </div>
+              </Link>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <p className="site-empty site-glass">{copy.projectsEmpty}</p>
+      )}
+    </div>
+  )
 }

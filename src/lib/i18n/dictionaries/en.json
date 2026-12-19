@@ -1,4 +1,13 @@
 {
+  "author": "Author",
+  "resultCount": "Showing {first} to {last} of {total} articles",
+  "breadcrumbs": "Breadcrumbs",
+  "search": "Search",
+  "searchPlaceholder": "Search by article title or topic",
+  "searchEmpty": "No articles match this search.",
+  "directContactDescription": "Use the company’s direct contact channels for consultations and inquiries.",
+  "inquiryUnavailable": "The online inquiry form is currently unavailable.",
+  "categoryProduct": "Selected product",
   "home": "Home",
   "about": "About us",
   "products": "Products",

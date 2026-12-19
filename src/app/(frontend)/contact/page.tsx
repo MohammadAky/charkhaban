@@ -1,58 +1,81 @@
-import { ClipboardList, Clock, Mail, MapPin, Phone } from 'lucide-react'
 import { InquiryForm } from '@/components/site/InquiryForm'
-import { PageIntro } from '@/components/site/Primitives'
-import { pageMetadata } from '@/components/site/seo'
-import { getDictionary } from '@/lib/i18n'
-import { getProducts, getSiteSettings } from '@/lib/queries/catalog'
+import { Breadcrumbs, Heading } from '@/components/site/Glass'
+import { getProducts } from '@/lib/queries/catalog'
+import { getCachedGlobal } from '@/lib/queries/globals'
+import { copy } from '@/lib/site'
+import { generateMeta } from '@/utilities/generateMeta'
 
-const labels = getDictionary('fa')
-const path = '/contact'
-type Props = { searchParams: Promise<{ product?: string | string[]; request?: string | string[] }> }
+type Props = { searchParams: Promise<{ product?: string | string[] }> }
 
-export default async function ContactPage({ searchParams }: Props) {
-  const [settings, products, params] = await Promise.all([getSiteSettings(), getProducts(), searchParams])
-  const requestedProduct = typeof params.product === 'string' ? Number(params.product) : undefined
-  const selectedProduct = products.find(({ id }) => id === requestedProduct)?.id
-  const requestingCatalogue = params.request === 'catalogue'
-  const fields = [
-    { icon: Phone, label: labels.phone, value: settings.phone, href: settings.phone && `tel:${settings.phone}` },
-    { icon: Mail, label: labels.email, value: settings.email, href: settings.email && `mailto:${settings.email}` },
-    { icon: MapPin, label: labels.address, value: settings.address },
-    { icon: Clock, label: labels.businessHours, value: settings.businessHours },
-  ].filter(({ value }) => !!value)
-  return <>
-    <PageIntro title={labels.contactTitle} description={labels.contactDescription} trail={[{ name: labels.contact, path }]} settings={settings} />
-    <div className="site-container site-section site-contact-grid">
-      <section id="inquiry" className="site-inquiry-form" aria-labelledby="inquiry-title">
-        <h2 id="inquiry-title">{requestingCatalogue ? labels.requestCatalogue : labels.inquiry}</h2>
-        {requestingCatalogue && <p>{labels.cataloguePending}</p>}
-        <InquiryForm
-          products={products.map(({ id, title }) => ({ id, title }))}
-          selectedProduct={selectedProduct}
-          message={requestingCatalogue ? labels.catalogueInquiryMessage : undefined}
-          labels={labels.inquiryForm}
-        />
-      </section>
-      <aside className="site-contact-aside">
-        <div className="site-service-card">
-          <span className="site-icon"><ClipboardList size={23} strokeWidth={1.6} aria-hidden /></span>
-          <h3>{labels.inquiryGuideTitle}</h3>
-          <p>{labels.inquiryGuide}</p>
-        </div>
-        {!!fields.length && <address className="site-contact-address">
-          <h2>{labels.contactInfo}</h2>
-          <dl>{fields.map(({ icon: Icon, label, value, href }) =>
-            <div key={label}>
-              <Icon size={18} aria-hidden />
-              <div><dt>{label}</dt><dd>{href ? <a dir="ltr" href={href}>{value}</a> : value}</dd></div>
-            </div>
-          )}</dl>
-        </address>}
-      </aside>
-    </div>
-  </>
+export function generateMetadata() {
+  return generateMeta({
+    doc: { title: copy.contact, excerpt: copy.contactDescription },
+    path: '/contact',
+  })
 }
 
-export async function generateMetadata() {
-  return pageMetadata({ title: labels.contactTitle, description: labels.contactDescription, path, settings: await getSiteSettings() })
+export default async function Contact({ searchParams }: Props) {
+  const [{ product }, settings, products] = await Promise.all([
+    searchParams,
+    getCachedGlobal('site-settings')(),
+    getProducts(),
+  ])
+  const selected =
+    typeof product === 'string' ? products.find(({ slug, id }) => slug === product || String(id) === product) : null
+  const subject = selected ? `${copy.inquiry} – ${selected.title}` : copy.inquiry
+  const email =
+    settings.email && /^[^\s@?]+@[^\s@?]+\.[^\s@?]+$/.test(settings.email) ? settings.email : null
+  const phone = settings.phone
+    ?.replace(/[^+0-9۰-۹٠-٩]/g, '')
+    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 1776))
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 1632))
+
+  return (
+    <div className="site-wrap site-page">
+      <Breadcrumbs trail={[{ title: copy.contact }]} />
+      <Heading title={copy.contactTitle} description={copy.directContactDescription} />
+      <div className="site-card-grid">
+        <section className="site-reading site-glass">
+          <Heading title={copy.contactInfo} level="h2" />
+          {email && (
+            <p>
+              {copy.email} ·{' '}
+              <a href={`mailto:${email}?subject=${encodeURIComponent(subject)}`}>
+                <bdi>{email}</bdi>
+              </a>
+            </p>
+          )}
+          {phone && (
+            <p>
+              {copy.phone} ·{' '}
+              <a href={`tel:${phone}`}>
+                <bdi>{settings.phone}</bdi>
+              </a>
+            </p>
+          )}
+          {settings.address && (
+            <p>
+              {copy.address} · {settings.address}
+            </p>
+          )}
+          {settings.businessHours && (
+            <p>
+              {copy.businessHours} · {settings.businessHours}
+            </p>
+          )}
+          {!email && !phone && !settings.address && <p>{copy.contactPending}</p>}
+        </section>
+        <section className="site-reading site-glass">
+          <Heading title={copy.inquiryGuideTitle} level="h2" />
+          {selected && (
+            <p>
+              {copy.categoryProduct} · <strong>{selected.title}</strong>
+            </p>
+          )}
+          <p>{copy.inquiryGuide}</p>
+          <div id="inquiry"><InquiryForm products={products.map(({ id, title }) => ({ id, title }))} selectedProduct={selected?.id} labels={copy.inquiryForm} /></div>
+        </section>
+      </div>
+    </div>
+  )
 }

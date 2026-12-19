@@ -1,48 +1,58 @@
 import type { Metadata } from 'next'
+
 import localFont from 'next/font/local'
-import { draftMode } from 'next/headers'
+import React from 'react'
+
 import { AdminBar } from '@/components/AdminBar'
-import { BackToTop } from '@/components/site/BackToTop'
 import { Footer } from '@/Footer/Component'
 import { Header } from '@/Header/Component'
-import { getDictionary } from '@/lib/i18n'
-import { getSiteSettings } from '@/lib/queries/catalog'
-import { ThemeProvider } from '@/providers/Theme'
+import { Providers } from '@/providers'
 import { InitTheme } from '@/providers/Theme/InitTheme'
-import { getServerSideURL } from '@/utilities/getURL'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { draftMode } from 'next/headers'
+import { copy } from '@/lib/site'
+
 import './globals.css'
-import './site.css'
+import { getServerSideURL } from '@/utilities/getURL'
 
 const vazirmatn = localFont({
   src: '../../../public/fonts/Vazirmatn.woff2',
   variable: '--font-geist-sans',
   display: 'swap',
-  weight: '100 900',
 })
 
-const labels = getDictionary('fa')
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { isEnabled } = await draftMode()
 
-export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const [{ isEnabled }, settings] = await Promise.all([draftMode(), getSiteSettings()])
-  return <html className={vazirmatn.variable} lang="fa" dir="rtl" data-theme="light" suppressHydrationWarning>
-    <head>
-      <InitTheme />
-    </head>
-    <body className={vazirmatn.className}>
-      <ThemeProvider>
-        <a className="site-skip" href="#main-content">{labels.skipToContent}</a>
-        {isEnabled && <AdminBar adminBarProps={{ preview: true }} />}
-        <Header />
-        <main id="main-content" tabIndex={-1}>{children}</main>
-        <Footer settings={settings} />
-        <BackToTop label={labels.backToTop} />
-      </ThemeProvider>
-    </body>
-  </html>
+  return (
+    <html className={vazirmatn.variable} lang="fa" dir="rtl" suppressHydrationWarning>
+      <head>
+        <InitTheme />
+        <link href="/favicon.ico" rel="icon" sizes="32x32" />
+        <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
+      </head>
+      <body className={vazirmatn.className}>
+        <Providers>
+          <AdminBar
+            adminBarProps={{
+              preview: isEnabled,
+            }}
+          />
+
+          <a className="site-skip" href="#main-content">{copy.skipToContent}</a>
+          <Header />
+          <main id="main-content" tabIndex={-1}>{children}</main>
+          <Footer />
+        </Providers>
+      </body>
+    </html>
+  )
 }
 
 export const metadata: Metadata = {
   metadataBase: new URL(getServerSideURL()),
-  applicationName: labels.brandName,
-  icons: { icon: '/brand/logo.png' },
+  openGraph: mergeOpenGraph(),
+  twitter: {
+    card: 'summary_large_image',
+  },
 }

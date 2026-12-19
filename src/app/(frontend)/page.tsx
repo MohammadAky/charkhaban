@@ -1,168 +1,170 @@
-import { ChevronDown, Droplets, Factory, FlaskConical } from 'lucide-react'
+import Link from 'next/link'
+import { ArrowDownLeft, ArrowLeft } from 'lucide-react'
 import { draftMode } from 'next/headers'
+import { Action, Heading, ProductCards, SiteImage, StructuredData } from '@/components/site/Glass'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
-import { PayloadRedirects } from '@/components/PayloadRedirects'
-import { CatalogueAction } from '@/components/site/CatalogueAction'
-import { ArticleCard, CategoryCard, ProcessSteps, ProductCard, ServiceCards } from '@/components/site/Cards'
-import { ActionLink, InquiryBand, Photo, SectionHeading, TextLink } from '@/components/site/Primitives'
-import { pageMetadata, siteOrigin, StructuredData } from '@/components/site/seo'
-import { TechnicalIllustration } from '@/components/site/TechnicalIllustration'
-import { getDictionary } from '@/lib/i18n'
-import { getProductBySlug, getProductCategories, getProducts, getSiteSettings } from '@/lib/queries/catalog'
-import { getArchivePosts, getPageBySlug } from '@/lib/queries/content'
-
-const labels = getDictionary('fa')
-const homeProducts = [
-  { category: 'industrial-wastewater', slug: 'kit-pro' },
-  { category: 'water-treatment', slug: 'kit-aqua' },
-]
-const focusAreas = [
-  { icon: Droplets, label: labels.focusWater },
-  { icon: Factory, label: labels.focusWastewater },
-  { icon: FlaskConical, label: labels.focusEngineering },
-]
-
-export default async function HomePage() {
-  const [settings, featured, posts, { isEnabled }, categories, products] = await Promise.all([
-    getSiteSettings(),
-    Promise.all(homeProducts.map(getProductBySlug)),
-    getArchivePosts(3),
-    draftMode(),
-    getProductCategories(),
-    getProducts(),
-  ])
-  const title = settings.heroTitle || labels.heroTitle
-  const description = settings.heroDescription || labels.heroDescription
-  const organization = settings.organizationName || labels.brandName
-  const origin = siteOrigin(settings)
-  const families = featured.filter((product) => product !== null)
-  const faq = settings.faq ?? []
-
-  return <div className="site-home">
-    <PayloadRedirects url="/" disableNotFound />
-    {isEnabled && <LivePreviewListener />}
-    <StructuredData data={{
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'Organization', '@id': `${origin}/#organization`, name: organization, url: origin,
-          logo: `${origin}/brand/logo.png`,
-          ...(settings.phone ? { telephone: settings.phone } : {}),
-          ...(settings.email ? { email: settings.email } : {}),
-          ...(settings.address ? { address: settings.address } : {}),
-        },
-        {
-          '@type': 'WebSite', '@id': `${origin}/#website`, url: origin, name: organization,
-          inLanguage: 'fa', publisher: { '@id': `${origin}/#organization` },
-        },
-      ],
-    }} />
-
-    <section className="site-hero">
-      <div className="site-container site-hero-grid">
-        <div className="site-hero-copy">
-          <p className="site-eyebrow">{labels.heroEyebrow}</p>
-          <h1>{title}</h1>
-          <p className="site-hero-description">{description}</p>
-          <div className="site-hero-actions">
-            <ActionLink href="/products">{labels.solutions}</ActionLink>
-            <ActionLink href="/contact#inquiry" variant="secondary">{labels.inquiry}</ActionLink>
-          </div>
-        </div>
-        <figure className="site-hero-figure">
-          <Photo media={settings.heroImage} fallback="/brand/hero.webp" alt={labels.heroImageAlt} sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1200px) 50vw, 600px" priority />
-          <figcaption><Droplets size={18} aria-hidden />{labels.heroImageCaption}</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <div className="site-focus"><ul className="site-container">
-      {focusAreas.map(({ icon: Icon, label }) => <li key={label}><Icon size={23} strokeWidth={1.65} aria-hidden /><span>{label}</span></li>)}
-    </ul></div>
-
-    {!!categories.length && <section id="catalog-discovery" className="site-section site-container site-discovery">
-      <div className="site-discovery-heading">
-        <div><p className="site-eyebrow">{labels.catalogUI.selectionEyebrow}</p>
-          <SectionHeading title={labels.catalogUI.selectionTitle} description={labels.catalogUI.selectionDescription} />
-        </div>
-        <TextLink href="/products"><span className="site-live-count">{new Intl.NumberFormat('fa-IR').format(products.length)}</span> {labels.catalogUI.productCount}</TextLink>
-      </div>
-      <div className="site-grid site-grid--four">
-        {categories.map(category => {
-          const members = products.filter(product => (typeof product.category === 'object' ? product.category?.id : product.category) === category.id)
-          return <CategoryCard key={category.id} category={category} count={members.length} samples={members.slice(0, 2).map(product => product.title)} />
-        })}
-      </div>
-    </section>}
-
-    <section className="site-section site-container">
-      <p className="site-eyebrow">{labels.catalogUI.featuredEyebrow}</p>
-      <SectionHeading title={labels.solutions} description={labels.productsDescription} action={<TextLink href="/products">{labels.allProducts}</TextLink>} />
-      {families.length > 0 && <div className="site-grid site-grid--two">{families.map((product) => <ProductCard key={product.id} product={product} featured />)}</div>}
-    </section>
-
-    {!!settings.services?.length && <section className="site-section site-section--wash site-capabilities">
-      <div className="site-container site-capabilities-grid">
-        <div className="site-capabilities-intro">
-          <p className="site-eyebrow">{labels.catalogUI.servicesEyebrow}</p>
-          <h2>{labels.catalogUI.servicesLead}</h2>
-          <p>{labels.servicesDescription}</p>
-          <TextLink href="/services">{labels.services}</TextLink>
-          <div className="site-capabilities-art"><TechnicalIllustration category="industrial-wastewater" compact /></div>
-        </div>
-        <ServiceCards services={settings.services} editorial />
-      </div>
-    </section>}
-
-    {!!settings.processSteps?.length && <section className="site-section site-container">
-      <SectionHeading title={labels.processEyebrow} />
-      <ProcessSteps steps={settings.processSteps} />
-    </section>}
-
-    {settings.intro && <section className="site-section site-section--wash">
-      <div className="site-container site-intro-split">
-        <div><p className="site-eyebrow">{labels.aboutEyebrow}</p><h2>{labels.aboutTitle}</h2></div>
-        <div><p>{settings.intro}</p><div className="site-actions">
-          <TextLink href="/about">{labels.learnMore}</TextLink>
-          <CatalogueAction settings={settings} />
-        </div></div>
-      </div>
-    </section>}
-
-    {!!posts.length && <section className="site-section site-container site-home-articles">
-      <SectionHeading title={labels.articles} action={<TextLink href="/posts">{labels.allArticles}</TextLink>} />
-      <div className="site-grid site-grid--adaptive">{posts.map((post) => <ArticleCard key={post.id} post={post} />)}</div>
-    </section>}
-
-    {faq.length > 0 && <section className="site-section site-section--wash">
-      <div className="site-container site-faq">
-        <div><h2>{labels.faqTitle}</h2><TextLink href="/contact#inquiry">{labels.contact}</TextLink></div>
-        <div className="site-accordion">{faq.map((item) => <details key={item.id ?? item.question}>
-          <summary>{item.question}<ChevronDown size={18} aria-hidden /></summary>
-          <p>{item.answer}</p>
-        </details>)}</div>
-      </div>
-      <StructuredData data={{
-        '@context': 'https://schema.org', '@type': 'FAQPage',
-        mainEntity: faq.map(({ question, answer }) => ({
-          '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer },
-        })),
-      }} />
-    </section>}
-
-    <InquiryBand />
-  </div>
-}
+import { copy, mediaDocument } from '@/lib/site'
+import { getProducts } from '@/lib/queries/catalog'
+import { getPageBySlug, getPostsIndex } from '@/lib/queries/content'
+import { getCachedGlobal } from '@/lib/queries/globals'
+import { RenderBlocks } from '@/blocks/RenderBlocks'
+import { generateMeta } from '@/utilities/generateMeta'
+import { getServerSideURL } from '@/utilities/getURL'
 
 export async function generateMetadata() {
-  const [settings, page, preview] = await Promise.all([getSiteSettings(), getPageBySlug({ slug: 'home' }), draftMode()])
-  return pageMetadata({
-    title: settings.heroTitle || labels.heroTitle,
-    description: settings.heroDescription || labels.siteDescription,
-    path: '/',
-    settings,
-    meta: page?.meta,
-    image: settings.heroImage,
-    noIndex: preview.isEnabled,
-  })
+  const page = await getPageBySlug({ slug: 'home' })
+  return generateMeta({ doc: page || { title: copy.brandName }, path: '/' })
+}
+
+export default async function Home() {
+  const [settings, products, posts, page, draft] = await Promise.all([
+    getCachedGlobal('site-settings', 1)(),
+    getProducts(),
+    getPostsIndex(),
+    getPageBySlug({ slug: 'home' }),
+    draftMode(),
+  ])
+  const catalogue = settings.catalogueApproved ? mediaDocument(settings.catalogue) : null
+
+  return (
+    <div className="site-wrap">
+      <StructuredData
+        data={{
+          '@type': 'Organization',
+          name: settings.organizationName || copy.brandName,
+          url: getServerSideURL(),
+          logo: new URL('/brand/logo.png', getServerSideURL()).href,
+        }}
+      />
+      {draft.isEnabled && <LivePreviewListener />}
+      <section className="site-hero">
+        <div className="site-hero-image">
+          <SiteImage
+            resource={settings.heroImage}
+            fallback="/brand/hero.webp"
+            fallbackAlt={copy.heroImageAlt}
+            priority
+            sizes="(max-width: 1230px) 96vw, 1180px"
+          />
+        </div>
+        <div className="site-hero-copy">
+          <Heading
+            title={settings.heroTitle || copy.heroTitle}
+            eyebrow={copy.heroEyebrow}
+            description={settings.heroDescription || copy.heroDescription}
+          />
+          <div className="site-actions">
+            <Action href="/products" primary>
+              {copy.products}
+            </Action>
+            <Action href="/contact">{copy.contact}</Action>
+          </div>
+        </div>
+      </section>
+      <section className="site-section">
+        <div className="site-section-top">
+          <Heading level="h2" title={copy.solutions} description={copy.productsDescription} />
+          <Link className="site-text-link" href="/products">
+            {copy.allProducts}
+            <ArrowLeft size={17} aria-hidden />
+          </Link>
+        </div>
+        <ProductCards products={products.slice(0, 2)} />
+      </section>
+      {!!settings.services?.length && (
+        <section className="site-section site-services site-glass">
+          <Heading level="h2" title={copy.servicesTitle} description={copy.servicesDescription} />
+          <div className="site-service-list">
+            {settings.services.map((service) => (
+              <div key={service.id || service.title}>
+                <ArrowDownLeft size={21} aria-hidden />
+                <div>
+                  <h3>{service.title}</h3>
+                  <p>{service.description}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+      {!!settings.processSteps?.length && (
+        <section className="site-section">
+          <div className="site-section-top">
+            <Heading level="h2" title={copy.processEyebrow} />
+          </div>
+          <ol className="site-process site-glass">
+            {settings.processSteps.map(({ id, title, description }, index) => (
+              <li key={id || title}>
+                <span aria-hidden>{new Intl.NumberFormat('fa').format(index + 1)}</span>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {!!posts.docs.length && (
+        <section className="site-section">
+          <div className="site-section-top">
+            <Heading level="h2" title={copy.articlesTitle} />
+            <Link className="site-text-link" href="/posts">
+              {copy.allArticles}
+              <ArrowLeft size={17} aria-hidden />
+            </Link>
+          </div>
+          <div className="site-card-grid">
+            {posts.docs.slice(0, 2).map((post) => (
+              <article className="site-card site-glass" key={post.id}>
+                <Link
+                  className="site-card-link"
+                  href={`/posts/${encodeURIComponent(post.slug || '')}`}
+                >
+                  <div className="site-card-content">
+                    <h3>{post.title}</h3>
+                    <span className="site-card-action">
+                      {copy.reading}
+                      <ArrowDownLeft size={20} aria-hidden />
+                    </span>
+                  </div>
+                </Link>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+      {page?.layout && (
+        <section className="site-section site-home-content">
+          <RenderBlocks blocks={page.layout} />
+        </section>
+      )}
+      {!!settings.faq?.length && (
+        <section className="site-section site-faq">
+          <Heading level="h2" title={copy.faqTitle} />
+          <div>
+            {settings.faq.map(({ id, question, answer }) => (
+              <details className="site-glass" key={id || question}>
+                <summary>{question}</summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
+      <section className="site-section site-contact-band site-glass">
+        <Heading level="h2" title={copy.ctaTitle} />
+        <div className="site-actions">
+          <Action href="/contact" primary>
+            {copy.contact}
+          </Action>
+          {catalogue?.url && (
+            <a className="site-action site-glass" href={catalogue.url}>
+              {copy.downloadCatalog}
+            </a>
+          )}
+        </div>
+      </section>
+    </div>
+  )
 }

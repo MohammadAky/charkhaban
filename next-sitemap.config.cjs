@@ -10,7 +10,7 @@ const SITE_URL = origin.origin
 /** @type {import('next-sitemap').IConfig} */
 module.exports = {
   siteUrl: SITE_URL,
-  generateRobotsTxt: true,
+  generateRobotsTxt: false,
   exclude: ['/posts-sitemap.xml', '/pages-sitemap.xml', '/catalog-sitemap.xml', '/*', '/posts/*'],
   robotsTxtOptions: {
     policies: [

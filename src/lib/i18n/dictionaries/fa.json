@@ -1,4 +1,13 @@
 {
+  "author": "نویسنده",
+  "resultCount": "نمایش {first} تا {last} از {total} مقاله",
+  "breadcrumbs": "مسیر صفحه",
+  "search": "جست‌وجو",
+  "searchPlaceholder": "عنوان یا موضوع مقاله را جست‌وجو کنید",
+  "searchEmpty": "مقاله‌ای برای این عبارت پیدا نشد.",
+  "directContactDescription": "برای مشاوره یا استعلام از راه‌های ارتباطی شرکت استفاده کنید.",
+  "inquiryUnavailable": "ثبت درخواست از طریق فرم سایت هنوز فعال نیست.",
+  "categoryProduct": "راهکار موردنظر",
   "home": "خانه",
   "about": "درباره ما",
   "products": "محصولات",

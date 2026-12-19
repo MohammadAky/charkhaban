@@ -1,38 +1,63 @@
-import { notFound, permanentRedirect } from 'next/navigation'
-import { PostsListing } from '@/components/site/PostsListing'
-import { pageMetadata } from '@/components/site/seo'
 import { getDictionary } from '@/lib/i18n'
-import { getSiteSettings } from '@/lib/queries/catalog'
-import { getPostsPage, getPostsPaginationParams } from '@/lib/queries/content'
+import { getPostsPage } from '@/lib/queries/content'
+import type { Metadata } from 'next/types'
 
-type Props = { params: Promise<{ pageNumber: string }> }
-const labels = getDictionary('fa')
-const formatter = new Intl.NumberFormat('fa-IR')
+import { CollectionArchive } from '@/components/CollectionArchive'
+import { PageRange } from '@/components/PageRange'
+import { Pagination } from '@/components/Pagination'
+import React from 'react'
+import PageClient from './page.client'
+import { notFound } from 'next/navigation'
+import { Breadcrumbs, Heading } from '@/components/site/Glass'
+import { generateMeta } from '@/utilities/generateMeta'
 
-export async function generateStaticParams() {
-  return (await getPostsPaginationParams()).filter(({ pageNumber }) => pageNumber !== '1')
+export const revalidate = 600
+
+type Args = {
+  params: Promise<{
+    pageNumber: string
+  }>
 }
 
-function parsePage(pageNumber: string) {
-  const value = Number(pageNumber)
-  if (!Number.isSafeInteger(value) || value < 1 || String(value) !== pageNumber) notFound()
-  return value
+export default async function Page({ params: paramsPromise }: Args) {
+  const { pageNumber } = await paramsPromise
+  const sanitizedPageNumber = Number(pageNumber)
+  if (!Number.isInteger(sanitizedPageNumber) || sanitizedPageNumber < 1) notFound()
+  const posts = await getPostsPage(sanitizedPageNumber)
+  if (sanitizedPageNumber > Math.max(1, posts.totalPages)) notFound()
+
+  return (
+    <div className="site-wrap site-page">
+      <PageClient />
+      <Breadcrumbs trail={[{ title: getDictionary('fa').articles, href: '/posts' }, { title: new Intl.NumberFormat('fa').format(sanitizedPageNumber) }]} />
+      <Heading title={getDictionary('fa').articles} />
+
+      <div className="container mb-8">
+        <PageRange
+          collection="posts"
+          currentPage={posts.page}
+          limit={12}
+          totalDocs={posts.totalDocs}
+        />
+      </div>
+
+      <CollectionArchive posts={posts.docs} />
+
+      <div className="container">
+        {posts?.page && posts?.totalPages > 1 && (
+          <Pagination page={posts.page} totalPages={posts.totalPages} />
+        )}
+      </div>
+    </div>
+  )
 }
 
-export default async function PaginatedPostsPage({ params }: Props) {
-  const page = parsePage((await params).pageNumber)
-  if (page === 1) permanentRedirect('/posts')
-  const [posts, settings] = await Promise.all([getPostsPage(page), getSiteSettings()])
-  if (page > posts.totalPages) notFound()
-  return <PostsListing posts={posts.docs} page={page} totalPages={posts.totalPages} settings={settings} />
+export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
+  const { pageNumber } = await paramsPromise
+  const dictionary = getDictionary('fa')
+  const page = Number(pageNumber)
+  const label = `${dictionary.articles} · ${new Intl.NumberFormat('fa').format(page)}`
+  return generateMeta({ doc: { title: label, excerpt: dictionary.articlesTitle }, path: page === 1 ? '/posts' : `/posts/page/${page}` })
 }
 
-export async function generateMetadata({ params }: Props) {
-  const page = parsePage((await params).pageNumber)
-  return pageMetadata({
-    title: `${labels.articles} · ${labels.pageNumber} ${formatter.format(page)}`,
-    description: labels.articlesDescription,
-    path: page === 1 ? '/posts' : `/posts/page/${page}`,
-    settings: await getSiteSettings(),
-  })
-}
+export { getPostsPaginationParams as generateStaticParams } from '@/lib/queries/content'

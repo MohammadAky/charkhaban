@@ -1,16 +1,25 @@
-import clsx from 'clsx'
 import Image from 'next/image'
-import { getDictionary } from '@/lib/i18n'
+import clsx from 'clsx'
+import { copy } from '@/lib/site'
 
-const labels = getDictionary('fa')
-
-export function Logo({ className, loading, priority }: {
+export function Logo({
+  className,
+}: {
   className?: string
   loading?: 'lazy' | 'eager'
   priority?: 'auto' | 'high' | 'low'
 }) {
-  return <span className={clsx('site-brand', className)}>
-    <Image src="/brand/logo.png" width={48} height={48} sizes="48px" alt="" loading={loading} fetchPriority={priority} />
-    <span><strong>{labels.brandName}</strong><small lang="en" dir="ltr">CHARKHABAN</small></span>
-  </span>
+  return (
+    <span className={clsx('site-logo', className)}>
+      <span className="site-logo-mark">
+        <Image src="/brand/logo.png" alt="" fill sizes="38px" />
+      </span>
+      <span>
+        {copy.brandName}
+        <small lang="en" dir="ltr">
+          CHARKHABAN
+        </small>
+      </span>
+    </span>
+  )
 }
