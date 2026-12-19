@@ -20,6 +20,7 @@ export async function Footer() {
           {footer.navItems?.map(({ link, id }) => (
             <CMSLink key={id || link.label} {...link} />
           ))}
+          <Link href="/privacy">{copy.privacy.title}</Link>
         </nav>
         <ThemeSelector />
       </div>

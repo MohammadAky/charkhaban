@@ -44,6 +44,30 @@ describe('persisted submission and atomic throttling', () => {
     expect(stored.totalDocs).toBe(5)
     await expect(payload.find({ collection: 'inquiry-submissions', overrideAccess: false, user: null })).rejects.toThrow()
   })
+  it('keeps the inquiry when internal email fails and omits submitted details from the notification', async () => {
+    const { saveInquiry } = await import('../../src/lib/queries/inquiries')
+    const message = `پیام آزمایشی برای بررسی اعلان ${marker}`
+    const input = validateInquiry({ ...valid, company: marker, message })!
+    const recipient = 'inquiries@example.invalid'
+    vi.stubEnv('INQUIRY_NOTIFICATION_TO', recipient)
+    const failureLog = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const send = vi.spyOn(payload, 'sendEmail').mockRejectedValue(new Error('SMTP unavailable'))
+
+    try {
+      expect(await saveInquiry(input, `${marker}-email`)).toBe('saved')
+      expect(send).toHaveBeenCalledOnce()
+      expect(send).toHaveBeenCalledWith(expect.objectContaining({ to: recipient }))
+      expect(JSON.stringify(send.mock.calls)).not.toContain(message)
+      expect(JSON.stringify(send.mock.calls)).not.toContain(input.phone)
+      const { totalDocs } = await payload.find({ collection: 'inquiry-submissions', where: { message: { equals: message } } })
+      expect(totalDocs).toBe(1)
+      expect(failureLog).toHaveBeenCalledWith('Inquiry notification could not be sent')
+    } finally {
+      send.mockRestore()
+      failureLog.mockRestore()
+      vi.unstubAllEnvs()
+    }
+  })
   it('rejects products in unpublished categories without consuming the submission quota', async () => {
     const { saveInquiry } = await import('../../src/lib/queries/inquiries')
     const context = { disableRevalidate: true }

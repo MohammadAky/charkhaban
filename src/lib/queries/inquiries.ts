@@ -2,6 +2,7 @@ import 'server-only'
 import { createHash } from 'node:crypto'
 import config from '@payload-config'
 import { getPayload } from 'payload'
+import { notifyInquiry } from '@/cms/email'
 import type { InquiryInput } from '@/lib/inquiries/validation'
 
 function uniqueViolation(error: unknown): boolean {
@@ -45,5 +46,6 @@ export async function saveInquiry(input: InquiryInput, client: string): Promise<
     name: input.name, phone: input.phone, email: input.email || undefined, company: input.company || undefined,
     product: input.product, message: input.message, locale: 'fa', status: 'new',
   } })
+  await notifyInquiry(payload)
   return 'saved'
 }

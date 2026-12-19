@@ -35,7 +35,7 @@ export function ProductCard({ product, featured = false }: { product: Product; f
 
 export function CategoryCard({ category, count, samples }: { category: ProductCategory; count?: number; samples?: string[] }) {
   const Icon = categoryIcons[category.slug as keyof typeof categoryIcons] || Layers
-  return <Link className="site-category-card" href={productCategoryPath(category.slug)}>
+  return <Link className="site-category-card site-reading site-glass" href={productCategoryPath(category.slug)}>
     <div className="site-category-top"><span className="site-icon"><Icon size={23} strokeWidth={1.6} aria-hidden /></span><ArrowUpLeft className="site-category-arrow" size={23} aria-hidden /></div>
     <h3>{category.title}</h3>
     {typeof count === 'number' && <p className="site-category-count">{numbers.format(count)} {labels.catalogUI.categoryCount}</p>}

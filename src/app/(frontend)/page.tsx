@@ -1,10 +1,12 @@
 import Link from 'next/link'
 import { ArrowDownLeft, ArrowLeft } from 'lucide-react'
 import { draftMode } from 'next/headers'
+import { CategoryCard } from '@/components/site/Cards'
+import { CatalogueAction } from '@/components/site/CatalogueAction'
 import { Action, Heading, ProductCards, SiteImage, StructuredData } from '@/components/site/Glass'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
-import { copy, mediaDocument } from '@/lib/site'
-import { getProducts } from '@/lib/queries/catalog'
+import { copy } from '@/lib/site'
+import { getProductCategories, getProducts } from '@/lib/queries/catalog'
 import { getPageBySlug, getPostsIndex } from '@/lib/queries/content'
 import { getCachedGlobal } from '@/lib/queries/globals'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
@@ -17,14 +19,14 @@ export async function generateMetadata() {
 }
 
 export default async function Home() {
-  const [settings, products, posts, page, draft] = await Promise.all([
+  const [settings, products, categories, posts, page, draft] = await Promise.all([
     getCachedGlobal('site-settings', 1)(),
     getProducts(),
+    getProductCategories(),
     getPostsIndex(),
     getPageBySlug({ slug: 'home' }),
     draftMode(),
   ])
-  const catalogue = settings.catalogueApproved ? mediaDocument(settings.catalogue) : null
 
   return (
     <div className="site-wrap">
@@ -71,6 +73,16 @@ export default async function Home() {
         </div>
         <ProductCards products={products.slice(0, 2)} />
       </section>
+      {!!categories.length && (
+        <section id="catalog-discovery" className="site-section">
+          <div className="site-section-top">
+            <Heading level="h2" title={copy.catalogUI.catalogNavigation} />
+          </div>
+          <div className="site-card-grid">
+            {categories.map((category) => <CategoryCard key={category.id} category={category} />)}
+          </div>
+        </section>
+      )}
       {!!settings.services?.length && (
         <section className="site-section site-services site-glass">
           <Heading level="h2" title={copy.servicesTitle} description={copy.servicesDescription} />
@@ -106,7 +118,7 @@ export default async function Home() {
         </section>
       )}
       {!!posts.docs.length && (
-        <section className="site-section">
+        <section className="site-section site-home-articles">
           <div className="site-section-top">
             <Heading level="h2" title={copy.articlesTitle} />
             <Link className="site-text-link" href="/posts">
@@ -114,9 +126,9 @@ export default async function Home() {
               <ArrowLeft size={17} aria-hidden />
             </Link>
           </div>
-          <div className="site-card-grid">
+          <div className="site-card-grid site-grid">
             {posts.docs.slice(0, 2).map((post) => (
-              <article className="site-card site-glass" key={post.id}>
+              <article className="site-card site-glass site-article-card" key={post.id}>
                 <Link
                   className="site-card-link"
                   href={`/posts/${encodeURIComponent(post.slug || '')}`}
@@ -158,11 +170,7 @@ export default async function Home() {
           <Action href="/contact" primary>
             {copy.contact}
           </Action>
-          {catalogue?.url && (
-            <a className="site-action site-glass" href={catalogue.url}>
-              {copy.downloadCatalog}
-            </a>
-          )}
+          <CatalogueAction settings={settings} />
         </div>
       </section>
     </div>

@@ -22,10 +22,10 @@ export function pageData(slug: string, title: string): RequiredDataFromCollectio
   }
 }
 
-export async function connectTestPayload(): Promise<Payload> {
+export async function connectTestPayload(cacheKey?: string): Promise<Payload> {
   selectTestDatabase()
   const { default: config } = await import('../../src/payload.config')
-  return getPayload({ config })
+  return getPayload({ config, key: cacheKey })
 }
 
 export async function seedBrowserFixtures(seedAdditional: (payload: Payload) => Promise<void>) {

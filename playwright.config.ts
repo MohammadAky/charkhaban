@@ -12,7 +12,6 @@ process.env.DISABLE_PAYLOAD_HMR = 'true'
 
 export default defineConfig({
   testDir: './tests/e2e',
-  globalSetup: './tests/e2e/global-setup.ts',
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   workers: 1,
@@ -35,7 +34,7 @@ export default defineConfig({
     ].join(' && '),
     url: `${origin}/favicon.ico`,
     reuseExistingServer: false,
-    timeout: 300_000,
+    timeout: 900_000,
     env: {
       DATABASE_URL: database,
       NEXT_BUILD_DIR: '.next-e2e',

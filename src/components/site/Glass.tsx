@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import type { Media, Product } from '@/payload-types'
 import { copy, mediaDocument, productPath } from '@/lib/site'
 import { getServerSideURL } from '@/utilities/getURL'
+import { TechnicalIllustration } from './TechnicalIllustration'
 
 export function StructuredData({ data }: { data: Record<string, unknown> }) {
   const json = JSON.stringify({ '@context': 'https://schema.org', ...data }).replace(
@@ -118,26 +119,23 @@ export function ProductCards({ products }: { products: Product[] }) {
   return (
     <div className="site-card-grid">
       {cards.map(({ product, href }) => (
-        <article className="site-card site-glass" key={product.id}>
-          <Link href={href} className="site-card-link">
-            <div className="site-card-image">
-              <SiteImage
-                resource={product.heroImage}
-                sizes="(max-width: 700px) 92vw, (max-width: 1200px) 45vw, 550px"
-              />
-            </div>
-            <div className="site-card-content">
-              {typeof product.category === 'object' && (
-                <p className="site-kicker">{product.category.title}</p>
-              )}
-              <h3>{product.title}</h3>
-              {product.excerpt && <p>{product.excerpt}</p>}
-              <span className="site-card-action">
-                {copy.viewProduct}
-                <ArrowDownLeft size={20} aria-hidden />
-              </span>
-            </div>
-          </Link>
+        <article className="site-card site-glass site-product-card" key={product.id}>
+          <div className="site-card-image">
+            {mediaDocument(product.heroImage) ? (
+              <SiteImage resource={product.heroImage} sizes="(max-width: 700px) 92vw, (max-width: 1200px) 45vw, 550px" />
+            ) : (
+              <TechnicalIllustration category={typeof product.category === 'object' ? product.category.slug : ''} compact />
+            )}
+          </div>
+          <div className="site-card-content">
+            {typeof product.category === 'object' && <p className="site-kicker">{product.category.title}</p>}
+            <h3><Link href={href}>{product.title}</Link></h3>
+            {product.excerpt && <p>{product.excerpt}</p>}
+            <span className="site-card-action" aria-hidden="true">
+              {copy.viewProduct}
+              <ArrowDownLeft size={20} aria-hidden />
+            </span>
+          </div>
         </article>
       ))}
     </div>

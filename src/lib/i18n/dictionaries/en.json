@@ -1,10 +1,7 @@
 {
   "author": "Author",
   "resultCount": "Showing {first} to {last} of {total} articles",
-  "breadcrumbs": "Breadcrumbs",
-  "search": "Search",
   "searchPlaceholder": "Search by article title or topic",
-  "searchEmpty": "No articles match this search.",
   "directContactDescription": "Use the company’s direct contact channels for consultations and inquiries.",
   "inquiryUnavailable": "The online inquiry form is currently unavailable.",
   "categoryProduct": "Selected product",
@@ -165,6 +162,28 @@
       "Select the solution"
     ]
   },
+  "privacy": {
+    "title": "Privacy",
+    "description": "How inquiry details are used and how to request access, correction, or deletion.",
+    "sections": [
+      {
+        "title": "Inquiry details",
+        "body": "We collect your name, phone number, and message to review and respond to your inquiry. Email, company name, and product selection are optional. Include only the details needed for your inquiry and avoid sharing sensitive or confidential information."
+      },
+      {
+        "title": "Access and storage",
+        "body": "Inquiries are recorded in Charkhaban's internal panel. Authorized administrators and editors can access them to handle your inquiry. Backups may contain inquiries. To limit repeated submissions, the system keeps a temporary connection-based identifier."
+      },
+      {
+        "title": "Browser storage",
+        "body": "If you choose light or dark mode, your browser keeps that choice on the same device. The administration panel uses a cookie to maintain authorized users' sessions."
+      },
+      {
+        "title": "Access, correction, and deletion",
+        "body": "Contact Charkhaban to request access to the information you submitted or ask us to correct or delete it. Share only the details needed to identify your previous inquiry."
+      }
+    ]
+  },
   "inquiryForm": {
     "requiredHint": "Fields marked with an asterisk are required.",
     "name": "Full name *",
@@ -176,6 +195,8 @@
     "selectProduct": "Choose a solution (optional)",
     "message": "Inquiry details *",
     "website": "Website",
+    "privacyNotice": "By submitting this form, you allow us to use your information to review and respond to this inquiry.",
+    "privacyLink": "Privacy notice",
     "submit": "Send inquiry",
     "submitting": "Sending…",
     "success": "Your inquiry has been recorded.",

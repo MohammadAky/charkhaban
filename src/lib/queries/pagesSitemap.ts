@@ -31,10 +31,10 @@ export const getPagesSitemap = unstable_cache(
       },
     })
 
-    const defaultSitemap: SitemapEntry[] = [{ loc: new URL('/posts', origin).href }]
+    const defaultSitemap: SitemapEntry[] = ['/posts', '/privacy'].map((path) => ({ loc: new URL(path, origin).href }))
 
     const sitemap = results.docs.flatMap((page) => {
-      if (!page.slug || ['about', 'services', 'contact', 'projects', 'products'].includes(page.slug)) return []
+      if (!page.slug || ['about', 'services', 'contact', 'projects', 'products', 'privacy'].includes(page.slug)) return []
       const path = page.slug === 'home' ? '/' : encodedSlugPath('', page.slug)
       const entry = createSitemapEntry(origin, path, page)
       return entry ? [entry] : []

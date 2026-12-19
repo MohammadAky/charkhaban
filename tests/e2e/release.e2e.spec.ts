@@ -19,6 +19,7 @@ const routes: { path: string; title?: string }[] = [
   { path: '/services' },
   { path: '/about' },
   { path: '/contact' },
+  { path: '/privacy', title: labels.privacy.title },
   { path: '/projects' },
   { path: '/projects/browser-fixture-project', title: 'پروژه آزمایشی سایت' },
   { path: '/posts' },
@@ -53,6 +54,9 @@ test('mobile navigation opens by keyboard and Escape restores focus', async ({ p
   const navigation = page.getByRole('banner').getByRole('navigation', { name: labels.navigation })
   const links = navigation.getByRole('link')
   await expect(links.first()).toBeVisible()
+  await page.keyboard.press('Tab')
+  await expect(links.first()).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
   await openToggle.press('ArrowDown')
   await expect(links.first()).toBeFocused()
 
@@ -60,6 +64,45 @@ test('mobile navigation opens by keyboard and Escape restores focus', async ({ p
   await expect(navigation).toBeHidden()
   await expect(menuToggle).toBeFocused()
   await expect(menuToggle).toHaveAttribute('aria-expanded', 'false')
+})
+
+test('native inquiry posts without JavaScript or personal data in the URL', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 360, height: 800 } })
+  const page = await context.newPage()
+  const payload = await connectTestPayload('browser-native-inquiry')
+  const formLabels = labels.inquiryForm
+  const message = `درخواست بدون جاوااسکریپت ${randomUUID()}`
+  const submissions = { message: { equals: message } }
+  const identity = createHash('sha256')
+    .update(`${process.env.PAYLOAD_SECRET}:direct-connection`)
+    .digest('hex')
+  const limits = { key: { like: identity } }
+
+  try {
+    await payload.delete({ collection: 'inquiry-limits', where: limits })
+    await page.goto('/contact#inquiry')
+    const form = page.locator('#inquiry form')
+    await expect(form.locator('[name=website]')).toBeHidden()
+    await expect(form.getByRole('link', { name: formLabels.privacyLink })).toHaveAttribute('href', '/privacy')
+    await expect(page.getByRole('contentinfo').getByRole('link', { name: labels.privacy.title })).toHaveAttribute('href', '/privacy')
+    await form.getByRole('textbox', { name: formLabels.name }).fill('درخواست مرورگر')
+    await form.getByRole('textbox', { name: formLabels.phone }).fill('۰۹۱۲۳۴۵۶۷۸۹')
+    await form.getByRole('textbox', { name: formLabels.message }).fill(message)
+
+    const response = page.waitForResponse((response) =>
+      new URL(response.url()).pathname === '/api/inquiry' && response.request().method() === 'POST')
+    await form.getByRole('button', { name: formLabels.submit }).click()
+    expect((await response).status()).toBe(303)
+    await expect(page).toHaveURL(/\/contact\?inquiry=success#inquiry-status$/)
+    await expect(page.getByText(formLabels.success, { exact: true })).toBeVisible()
+    const { docs } = await payload.find({ collection: 'inquiry-submissions', where: submissions })
+    expect(docs).toEqual([expect.objectContaining({ phone: '09123456789', status: 'new' })])
+  } finally {
+    await context.close()
+    await payload.delete({ collection: 'inquiry-submissions', where: submissions })
+    await payload.delete({ collection: 'inquiry-limits', where: limits })
+    await payload.destroy()
+  }
 })
 
 test('catalog sitemap lists each seeded equipment URL once', async ({ request }) => {
@@ -79,7 +122,7 @@ test('CMS redirect sends a legacy URL to the catalog', async ({ page }) => {
 })
 
 test('inquiry validates, persists, and accepts five requests before throttling', async ({ page, request }) => {
-  const payload = await connectTestPayload()
+  const payload = await connectTestPayload('browser-js-inquiry')
   const formLabels = labels.inquiryForm
   const message = `درخواست آزمایشی مرورگر ${randomUUID()}`
   const input = { name: 'آزمایش مرورگر', phone: '۰۹۱۲۳۴۵۶۷۸۹', message }

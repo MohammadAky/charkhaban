@@ -5,7 +5,7 @@ import { getCachedGlobal } from '@/lib/queries/globals'
 import { copy } from '@/lib/site'
 import { generateMeta } from '@/utilities/generateMeta'
 
-type Props = { searchParams: Promise<{ product?: string | string[] }> }
+type Props = { searchParams: Promise<{ product?: string | string[]; inquiry?: string | string[]; request?: string | string[] }> }
 
 export function generateMetadata() {
   return generateMeta({
@@ -15,13 +15,16 @@ export function generateMetadata() {
 }
 
 export default async function Contact({ searchParams }: Props) {
-  const [{ product }, settings, products] = await Promise.all([
+  const [{ product, inquiry, request }, settings, products] = await Promise.all([
     searchParams,
     getCachedGlobal('site-settings')(),
     getProducts(),
   ])
   const selected =
     typeof product === 'string' ? products.find(({ slug, id }) => slug === product || String(id) === product) : null
+  const inquiryResult = inquiry === 'success' || inquiry === 'invalid' || inquiry === 'rateLimited' || inquiry === 'unavailable'
+    ? inquiry : undefined
+  const requestingCatalogue = request === 'catalogue'
   const subject = selected ? `${copy.inquiry} – ${selected.title}` : copy.inquiry
   const email =
     settings.email && /^[^\s@?]+@[^\s@?]+\.[^\s@?]+$/.test(settings.email) ? settings.email : null
@@ -66,14 +69,23 @@ export default async function Contact({ searchParams }: Props) {
           {!email && !phone && !settings.address && <p>{copy.contactPending}</p>}
         </section>
         <section className="site-reading site-glass">
-          <Heading title={copy.inquiryGuideTitle} level="h2" />
+          <Heading title={requestingCatalogue ? copy.requestCatalogue : copy.inquiryGuideTitle} level="h2" />
           {selected && (
             <p>
               {copy.categoryProduct} · <strong>{selected.title}</strong>
             </p>
           )}
-          <p>{copy.inquiryGuide}</p>
-          <div id="inquiry"><InquiryForm products={products.map(({ id, title }) => ({ id, title }))} selectedProduct={selected?.id} labels={copy.inquiryForm} /></div>
+          <p>{requestingCatalogue ? copy.cataloguePending : copy.inquiryGuide}</p>
+          <div id="inquiry">
+            <InquiryForm
+              key={`${inquiryResult ?? ''}:${selected?.id ?? ''}:${requestingCatalogue}`}
+              products={products.map(({ id, title }) => ({ id, title }))}
+              selectedProduct={selected?.id}
+              message={requestingCatalogue ? copy.catalogueInquiryMessage : undefined}
+              labels={copy.inquiryForm}
+              initialResult={inquiryResult}
+            />
+          </div>
         </section>
       </div>
     </div>

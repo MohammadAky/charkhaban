@@ -98,3 +98,10 @@ test('two home articles fill both desktop columns', async ({ page }) => {
     expect((await card.boundingBox())!.width).toBeGreaterThan(gridBox!.width * .45)
   }
 })
+
+test('a catalogue request opens the inquiry with a prepared message', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: labels.requestCatalogue }).click()
+  await expect(page).toHaveURL(/\/contact\?request=catalogue#inquiry$/)
+  await expect(page.getByRole('textbox', { name: labels.inquiryForm.message })).toHaveValue(labels.catalogueInquiryMessage)
+})

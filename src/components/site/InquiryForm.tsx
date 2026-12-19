@@ -3,17 +3,19 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { ArrowLeft } from 'lucide-react'
+import Link from 'next/link'
 import type { Dictionary } from '@/lib/i18n'
 
-type SubmissionState = 'idle' | 'pending' | 'success' | 'invalid' | 'rateLimited' | 'unavailable'
+export type InquiryResult = 'success' | 'invalid' | 'rateLimited' | 'unavailable'
 
-export function InquiryForm({ products, selectedProduct, message, labels }: {
+export function InquiryForm({ products, selectedProduct, message, labels, initialResult }: {
   products: { id: number; title: string }[]
   selectedProduct?: number
   message?: string
   labels: Dictionary['inquiryForm']
+  initialResult?: InquiryResult
 }) {
-  const [state, setState] = useState<SubmissionState>('idle')
+  const [state, setState] = useState<InquiryResult | 'pending' | undefined>(initialResult)
   const pending = state === 'pending'
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -42,7 +44,7 @@ export function InquiryForm({ products, selectedProduct, message, labels }: {
     }
   }
 
-  return <form className="site-form" onSubmit={submit} aria-busy={pending}>
+  return <form className="site-form" method="post" action="/api/inquiry" onSubmit={submit} aria-busy={pending}>
     <p className="site-form-help">{labels.requiredHint}</p>
     <div className="site-form-grid">
       <label>{labels.name}<input name="name" autoComplete="name" required minLength={2} maxLength={100} /></label>
@@ -61,14 +63,15 @@ export function InquiryForm({ products, selectedProduct, message, labels }: {
         <textarea name="message" rows={6} required minLength={10} maxLength={4000} defaultValue={message} />
       </label>
     </div>
-    <div className="site-form-trap" aria-hidden="true">
+    <div hidden>
       <label>{labels.website}<input name="website" type="text" tabIndex={-1} autoComplete="off" maxLength={200} /></label>
     </div>
-    <button className="site-button site-button--primary" disabled={pending} type="submit">
+    <p className="site-form-help">{labels.privacyNotice} <Link href="/privacy">{labels.privacyLink}</Link></p>
+    <button className="site-action site-action-primary" disabled={pending} type="submit">
       {pending ? labels.submitting : labels.submit}<ArrowLeft size={17} aria-hidden />
     </button>
-    <div aria-live="polite" aria-atomic="true">
-      {state !== 'idle' && state !== 'pending' && <p className={`site-form-status site-form-status--${state}`}>{labels[state]}</p>}
+    <div id="inquiry-status" tabIndex={-1} aria-live="polite" aria-atomic="true">
+      {state && state !== 'pending' && <p className={`site-form-status site-form-status--${state}`}>{labels[state]}</p>}
     </div>
   </form>
 }

@@ -22,6 +22,7 @@ import { plugins } from './plugins'
 import { defaultLexical } from '@/cms/fields/defaultLexical'
 import { adminOnly, canPublish, canRunJobs } from './access/roles'
 import { getServerSideURL } from '@/utilities/getURL'
+import { configureEmail } from './email'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -67,6 +68,7 @@ export default buildConfig({
   }),
   collections: [Pages, Posts, Media, Categories, Users, Products, ProductCategories, Projects, Customers, InquirySubmissions, InquiryLimits],
   cors: [getServerSideURL()].filter(Boolean),
+  email: configureEmail(),
   globals: [Header, Footer, SiteSettings],
   plugins,
   secret: process.env.PAYLOAD_SECRET,
