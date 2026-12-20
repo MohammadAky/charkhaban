@@ -182,7 +182,9 @@ export async function createContentBackup({ directory, databaseVariable = 'DATAB
     // Replace only this new bundle's dump; the live database is never modified.
     await dumpDatabase(scratch, dump)
   }
-  await cp(sourceMedia, path.join(output, 'media'), { recursive: true, errorOnExist: true, force: false })
+  // Deployments may link public/media to persistent storage. The backup must
+  // contain independent files rather than a link back to the live directory.
+  await cp(sourceMedia, path.join(output, 'media'), { recursive: true, dereference: true, errorOnExist: true, force: false })
   const mediaAfter = await inventory(sourceMedia)
   const mediaCopy = await inventory(path.join(output, 'media'))
   if (JSON.stringify(mediaBefore) !== JSON.stringify(mediaAfter) || JSON.stringify(mediaBefore) !== JSON.stringify(mediaCopy)) {

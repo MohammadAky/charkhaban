@@ -1,0 +1,20 @@
+[Unit]
+Description=Back up Charkhaban database and uploaded media
+After=postgresql.service
+Requires=postgresql.service
+[Service]
+Type=oneshot
+User=charkhaban
+Group=charkhaban
+WorkingDirectory=/srv/charkhaban/app
+EnvironmentFile=/srv/charkhaban/shared/app.env
+Environment=NODE_ENV=production
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/bin/sh /srv/charkhaban/app/ops/backup.sh
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/charkhaban/backups
+TimeoutStartSec=15min

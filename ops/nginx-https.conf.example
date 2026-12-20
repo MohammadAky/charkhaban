@@ -1,0 +1,39 @@
+# Install only after issuing the certificate for BOTH names.
+# This file is included from nginx's http context.
+limit_req_zone $binary_remote_addr zone=charkhaban_login:10m rate=5r/m;
+server {
+    listen 80;
+    listen [::]:80;
+    server_name charkhab.com www.charkhab.com;
+    location /.well-known/acme-challenge/ { root /var/www/acme; }
+    location / { return 301 https://charkhab.com$request_uri; }
+}
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name www.charkhab.com;
+    ssl_certificate /etc/letsencrypt/live/charkhab.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/charkhab.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    return 301 https://charkhab.com$request_uri;
+}
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name charkhab.com;
+    ssl_certificate /etc/letsencrypt/live/charkhab.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/charkhab.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    server_tokens off;
+    client_max_body_size 32m;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    location = /api/users/login {
+        limit_req zone=charkhaban_login burst=5 nodelay;
+        limit_req_status 429;
+        include /etc/nginx/snippets/charkhaban-proxy.conf;
+    }
+    location / {
+        include /etc/nginx/snippets/charkhaban-proxy.conf;
+    }
+}
