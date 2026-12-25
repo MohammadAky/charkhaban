@@ -4,25 +4,25 @@ limit_req_zone $binary_remote_addr zone=charkhaban_login:10m rate=5r/m;
 server {
     listen 80;
     listen [::]:80;
-    server_name charkhab.com www.charkhab.com;
+    server_name charkhaban.com www.charkhaban.com;
     location /.well-known/acme-challenge/ { root /var/www/acme; }
-    location / { return 301 https://charkhab.com$request_uri; }
+    location / { return 301 https://charkhaban.com$request_uri; }
 }
 server {
     listen 443 ssl;
     listen [::]:443 ssl;
-    server_name www.charkhab.com;
-    ssl_certificate /etc/letsencrypt/live/charkhab.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/charkhab.com/privkey.pem;
+    server_name www.charkhaban.com;
+    ssl_certificate /etc/letsencrypt/live/charkhaban.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/charkhaban.com/privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
-    return 301 https://charkhab.com$request_uri;
+    return 301 https://charkhaban.com$request_uri;
 }
 server {
     listen 443 ssl;
     listen [::]:443 ssl;
-    server_name charkhab.com;
-    ssl_certificate /etc/letsencrypt/live/charkhab.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/charkhab.com/privkey.pem;
+    server_name charkhaban.com;
+    ssl_certificate /etc/letsencrypt/live/charkhaban.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/charkhaban.com/privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
     server_tokens off;
     client_max_body_size 32m;

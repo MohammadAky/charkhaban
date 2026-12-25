@@ -25,7 +25,7 @@
 
 ## پنل مدیریت
 
-پنل واقعی، Payload Admin در مسیر `/admin` است؛ پنل جداگانه‌ای ساخته نشده است. در پیش‌نمایش محلی: `http://localhost:3140/admin` و پس از استقرار: `https://charkhab.com/admin`.
+پنل واقعی، Payload Admin در مسیر `/admin` است؛ پنل جداگانه‌ای ساخته نشده است. در پیش‌نمایش محلی: `http://localhost:3140/admin` و پس از استقرار: `https://charkhaban.com/admin`.
 
 بخش Products برای ویرایش متن، مشخصات، کاربردها، تصاویر، SEO و وضعیت انتشار است. فایل‌ها در Media مدیریت می‌شوند. Pages، Posts، Projects، دسته‌بندی‌ها، مشتریان، درخواست‌های استعلام، Header، Footer و Site Settings نیز مطابق سطح دسترسی در همین پنل قرار دارند. کاربران نقش admin، editor یا author می‌گیرند.
 

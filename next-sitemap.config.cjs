@@ -1,7 +1,7 @@
 const configuredURL =
   process.env.NEXT_PUBLIC_SERVER_URL ||
   process.env.VERCEL_PROJECT_PRODUCTION_URL ||
-  'https://charkhab.com'
+  'https://charkhaban.com'
 
 const origin = new URL(configuredURL.includes('://') ? configuredURL : `https://${configuredURL}`)
 if (!['http:', 'https:'].includes(origin.protocol)) throw new Error('Sitemap origin must use HTTP or HTTPS')

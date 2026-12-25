@@ -17,7 +17,7 @@ export const SiteSettings: GlobalConfig = {
     { name: 'address', type: 'textarea', localized: true }, { name: 'businessHours', type: 'text', localized: true },
     { name: 'catalogue', type: 'upload', relationTo: 'media' },
     { name: 'catalogueApproved', type: 'checkbox', defaultValue: false },
-    { name: 'canonicalOrigin', type: 'text', defaultValue: 'https://charkhab.com' },
+    { name: 'canonicalOrigin', type: 'text', defaultValue: 'https://charkhaban.com' },
     { name: 'socialImage', type: 'upload', relationTo: 'media' },
   ],
   hooks: { afterChange: [({ doc, req }) => {

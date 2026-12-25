@@ -47,7 +47,7 @@ pnpm test:e2e
 NODE_ENV=production pnpm build
 ```
 
-آزمون‌ها باید به دیتابیس اختصاصی اشاره کنند. Chromium با `pnpm exec playwright install chromium` نصب شود. تغییر ناخواسته types/importmap بررسی شود. build به دیتابیس و محتوای آماده دسترسی می‌خواهد. NEXT_PUBLIC_SERVER_URL هنگام build باید درست باشد.
+آزمون‌ها باید به دیتابیس اختصاصی اشاره کنند. Chromium با `pnpm exec playwright install chromium` نصب شود. تغییر ناخواسته types/importmap بررسی شود. build به دیتابیس و محتوای آماده دسترسی می‌خواهد. هنگام build و اجرای نسخهٔ عمومی، مقدار `NEXT_PUBLIC_SERVER_URL=https://charkhaban.com` را تنظیم کنید.
 
 ## ۵۵ تا ۷۰: اجرای پایدار
 

@@ -3,17 +3,17 @@
 server {
     listen 80;
     listen [::]:80;
-    server_name charkhab.ir www.charkhab.ir;
+    server_name charkhaban.ir www.charkhaban.ir;
     location /.well-known/acme-challenge/ { root /var/www/acme; }
-    location / { return 301 https://charkhab.com$request_uri; }
+    location / { return 301 https://charkhaban.com$request_uri; }
 }
 server {
     listen 443 ssl;
     listen [::]:443 ssl;
-    server_name charkhab.ir www.charkhab.ir;
-    ssl_certificate /etc/letsencrypt/live/charkhab.ir/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/charkhab.ir/privkey.pem;
+    server_name charkhaban.ir www.charkhaban.ir;
+    ssl_certificate /etc/letsencrypt/live/charkhaban.ir/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/charkhaban.ir/privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
     server_tokens off;
-    return 301 https://charkhab.com$request_uri;
+    return 301 https://charkhaban.com$request_uri;
 }

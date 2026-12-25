@@ -31,26 +31,26 @@ describe('sitemap URL helpers', () => {
   })
 
   it('uses the CMS canonical origin and strips its path', () => {
-    expect(normalizeSiteOrigin('https://www.charkhab.com/cms/path', 'http://localhost:3000')).toBe('https://www.charkhab.com')
+    expect(normalizeSiteOrigin('https://www.charkhaban.com/cms/path', 'http://localhost:3000')).toBe('https://www.charkhaban.com')
   })
 
   it('normalizes a bare deployment hostname and falls back for invalid values', () => {
-    expect(normalizeSiteOrigin('charkhab.example', 'http://localhost:3000')).toBe('https://charkhab.example')
+    expect(normalizeSiteOrigin('charkhaban.example', 'http://localhost:3000')).toBe('https://charkhaban.example')
     expect(normalizeSiteOrigin(undefined, 'http://localhost:3000/base')).toBe('http://localhost:3000')
   })
 
   it('omits noindex documents and canonical URLs that point elsewhere', () => {
-    expect(createSitemapEntry('https://charkhab.com', '/posts/article', { meta: { noIndex: true }, updatedAt: '2026-01-01' })).toBeNull()
-    expect(createSitemapEntry('https://charkhab.com', '/posts/article', { meta: { canonical: 'https://other.example/article' }, updatedAt: '2026-01-01' })).toBeNull()
-    expect(createSitemapEntry('https://charkhab.com', '/posts/article', { meta: { canonical: 'https://charkhab.com/other' }, updatedAt: '2026-01-01' })).toBeNull()
+    expect(createSitemapEntry('https://charkhaban.com', '/posts/article', { meta: { noIndex: true }, updatedAt: '2026-01-01' })).toBeNull()
+    expect(createSitemapEntry('https://charkhaban.com', '/posts/article', { meta: { canonical: 'https://other.example/article' }, updatedAt: '2026-01-01' })).toBeNull()
+    expect(createSitemapEntry('https://charkhaban.com', '/posts/article', { meta: { canonical: 'https://charkhaban.com/other' }, updatedAt: '2026-01-01' })).toBeNull()
   })
 
   it('keeps canonical documents and encodes slugs as a single URL path segment', () => {
     const path = encodedSlugPath('/posts', 'آب و فاضلاب')
     expect(path).toBe('/posts/%D8%A2%D8%A8%20%D9%88%20%D9%81%D8%A7%D8%B6%D9%84%D8%A7%D8%A8')
-    expect(createSitemapEntry('https://charkhab.com', path, {
-      meta: { canonical: `https://charkhab.com${path}`, noIndex: false },
+    expect(createSitemapEntry('https://charkhaban.com', path, {
+      meta: { canonical: `https://charkhaban.com${path}`, noIndex: false },
       updatedAt: '2026-01-01',
-    })).toEqual({ loc: `https://charkhab.com${path}`, lastmod: '2026-01-01' })
+    })).toEqual({ loc: `https://charkhaban.com${path}`, lastmod: '2026-01-01' })
   })
 })

@@ -25,7 +25,7 @@ export function normalizeSiteOrigin(value: string | null | undefined, fallback: 
     return parseWebURL(absolute)?.origin
   }
 
-  return normalize(value) ?? normalize(fallback) ?? 'https://charkhab.com'
+  return normalize(value) ?? normalize(fallback) ?? 'https://charkhaban.com'
 }
 
 export function createSitemapEntry(origin: string, path: string, document: SitemapDocument): SitemapEntry | null {
