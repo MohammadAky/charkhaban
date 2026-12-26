@@ -1,17 +1,19 @@
 import Link from 'next/link'
-import { ArrowDownLeft, ArrowLeft } from 'lucide-react'
+import { ArrowDownLeft, ArrowLeft, DraftingCompass, Factory, FlaskConical, Wrench } from 'lucide-react'
 import { draftMode } from 'next/headers'
 import { CategoryCard } from '@/components/site/Cards'
 import { CatalogueAction } from '@/components/site/CatalogueAction'
 import { Action, Heading, ProductCards, SiteImage, StructuredData } from '@/components/site/Glass'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
-import { copy } from '@/lib/site'
+import { copy, mediaDocument } from '@/lib/site'
 import { getProductCategories, getProducts } from '@/lib/queries/catalog'
 import { getPageBySlug, getPostsIndex } from '@/lib/queries/content'
 import { getCachedGlobal } from '@/lib/queries/globals'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { generateMeta } from '@/utilities/generateMeta'
 import { getServerSideURL } from '@/utilities/getURL'
+
+const serviceIcons = [FlaskConical, DraftingCompass, Factory, Wrench]
 
 export async function generateMetadata() {
   const page = await getPageBySlug({ slug: 'home' })
@@ -28,8 +30,14 @@ export default async function Home() {
     draftMode(),
   ])
 
+  const withPhotos = products.filter((product) => mediaDocument(product.heroImage))
+  const featured = [
+    ...withPhotos.filter(({ slug }) => slug === 'kit-pro' || slug === 'kit-aqua'),
+    ...withPhotos.filter(({ slug }) => slug !== 'kit-pro' && slug !== 'kit-aqua'),
+  ].slice(0, 4)
+
   return (
-    <div className="site-wrap">
+    <div className="site-wrap site-home">
       <StructuredData
         data={{
           '@type': 'Organization',
@@ -46,59 +54,55 @@ export default async function Home() {
             fallback="/brand/hero.webp"
             fallbackAlt={copy.heroImageAlt}
             priority
-            sizes="(max-width: 1230px) 96vw, 1180px"
+            sizes="(max-width: 760px) 92vw, (max-width: 1250px) 50vw, 620px"
           />
         </div>
         <div className="site-hero-copy">
           <Heading
             title={settings.heroTitle || copy.heroTitle}
-            eyebrow={copy.heroEyebrow}
+            eyebrow={settings.organizationName || copy.brandName}
             description={settings.heroDescription || copy.heroDescription}
           />
           <div className="site-actions">
-            <Action href="/products" primary>
-              {copy.products}
+            <Action href="/contact#inquiry" primary>
+              {copy.inquiry}
             </Action>
-            <Action href="/contact">{copy.contact}</Action>
+            <Link href="/products" className="site-text-link">
+              {copy.allProducts}
+              <ArrowLeft size={17} aria-hidden />
+            </Link>
           </div>
         </div>
       </section>
-      <section className="site-section">
+      {!!settings.services?.length && (
+        <section className="site-home-services" aria-label={copy.services}>
+          {settings.services.map((service, index) => {
+            const Icon = serviceIcons[index % serviceIcons.length]
+            return (
+              <div key={service.id || service.title}>
+                <Icon size={34} strokeWidth={1.6} aria-hidden />
+                <h2>{service.title}</h2>
+                <p>{service.description}</p>
+              </div>
+            )
+          })}
+        </section>
+      )}
+      <section className="site-section site-home-products">
         <div className="site-section-top">
-          <Heading level="h2" title={copy.solutions} description={copy.productsDescription} />
+          <Heading level="h2" title={copy.solutions} />
           <Link className="site-text-link" href="/products">
             {copy.allProducts}
             <ArrowLeft size={17} aria-hidden />
           </Link>
         </div>
-        <ProductCards products={products.slice(0, 2)} />
-      </section>
-      {!!categories.length && (
-        <section id="catalog-discovery" className="site-section">
-          <div className="site-section-top">
-            <Heading level="h2" title={copy.catalogUI.catalogNavigation} />
-          </div>
-          <div className="site-card-grid">
+        {!!categories.length && (
+          <nav id="catalog-discovery" aria-label={copy.catalogUI.catalogNavigation}>
             {categories.map((category) => <CategoryCard key={category.id} category={category} />)}
-          </div>
-        </section>
-      )}
-      {!!settings.services?.length && (
-        <section className="site-section site-services site-glass">
-          <Heading level="h2" title={copy.servicesTitle} description={copy.servicesDescription} />
-          <div className="site-service-list">
-            {settings.services.map((service) => (
-              <div key={service.id || service.title}>
-                <ArrowDownLeft size={21} aria-hidden />
-                <div>
-                  <h3>{service.title}</h3>
-                  <p>{service.description}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+          </nav>
+        )}
+        <ProductCards products={featured.length ? featured : products.slice(0, 4)} compact />
+      </section>
       {!!settings.processSteps?.length && (
         <section className="site-section">
           <div className="site-section-top">
@@ -133,6 +137,11 @@ export default async function Home() {
                   className="site-card-link"
                   href={`/posts/${encodeURIComponent(post.slug || '')}`}
                 >
+                  {mediaDocument(post.heroImage) && (
+                    <div className="site-card-image">
+                      <SiteImage resource={post.heroImage} sizes="(max-width: 700px) 92vw, 280px" />
+                    </div>
+                  )}
                   <div className="site-card-content">
                     <h3>{post.title}</h3>
                     <span className="site-card-action">
@@ -146,26 +155,35 @@ export default async function Home() {
           </div>
         </section>
       )}
-      {page?.layout && (
-        <section className="site-section site-home-content">
-          <RenderBlocks blocks={page.layout} />
-        </section>
-      )}
-      {!!settings.faq?.length && (
-        <section className="site-section site-faq">
-          <Heading level="h2" title={copy.faqTitle} />
-          <div>
-            {settings.faq.map(({ id, question, answer }) => (
-              <details className="site-glass" key={id || question}>
-                <summary>{question}</summary>
-                <p>{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
+      {(!!page?.layout?.length || !!settings.faq?.length) && (
+        <div className="site-section site-home-info">
+          {!!page?.layout?.length && (
+            <section className="site-home-content">
+              <Heading level="h2" title={copy.about} />
+              <RenderBlocks blocks={page.layout} />
+              <Link className="site-text-link" href="/about">
+                {copy.learnMore}
+                <ArrowLeft size={17} aria-hidden />
+              </Link>
+            </section>
+          )}
+          {!!settings.faq?.length && (
+            <section className="site-faq">
+              <Heading level="h2" title={copy.faqTitle} />
+              <div>
+                {settings.faq.map(({ id, question, answer }) => (
+                  <details key={id || question}>
+                    <summary>{question}</summary>
+                    <p>{answer}</p>
+                  </details>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
       )}
       <section className="site-section site-contact-band site-glass">
-        <Heading level="h2" title={copy.ctaTitle} />
+        <Heading level="h2" title={copy.ctaTitle} description={copy.ctaDescription} />
         <div className="site-actions">
           <Action href="/contact" primary>
             {copy.contact}

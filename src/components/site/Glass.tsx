@@ -109,7 +109,7 @@ export function SiteImage({
   return <Image src={src} alt={media?.alt || fallbackAlt} fill sizes={sizes} preload={priority} />
 }
 
-export function ProductCards({ products }: { products: Product[] }) {
+export function ProductCards({ products, compact = false }: { products: Product[]; compact?: boolean }) {
   const cards = products.flatMap((product) => {
     const href = productPath(product)
     return href ? [{ product, href }] : []
@@ -122,15 +122,17 @@ export function ProductCards({ products }: { products: Product[] }) {
         <article className="site-card site-glass site-product-card" key={product.id}>
           <div className="site-card-image">
             {mediaDocument(product.heroImage) ? (
-              <SiteImage resource={product.heroImage} sizes="(max-width: 700px) 92vw, (max-width: 1200px) 45vw, 550px" />
+              <SiteImage resource={product.heroImage} sizes={compact
+                ? '(max-width: 580px) 92vw, (max-width: 960px) 45vw, 290px'
+                : '(max-width: 700px) 92vw, (max-width: 1200px) 45vw, 550px'} />
             ) : (
               <TechnicalIllustration category={typeof product.category === 'object' ? product.category.slug : ''} compact />
             )}
           </div>
           <div className="site-card-content">
-            {typeof product.category === 'object' && <p className="site-kicker">{product.category.title}</p>}
+            {!compact && typeof product.category === 'object' && <p className="site-kicker">{product.category.title}</p>}
             <h3><Link href={href}>{product.title}</Link></h3>
-            {product.excerpt && <p>{product.excerpt}</p>}
+            {!compact && product.excerpt && <p>{product.excerpt}</p>}
             <span className="site-card-action" aria-hidden="true">
               {copy.viewProduct}
               <ArrowDownLeft size={20} aria-hidden />

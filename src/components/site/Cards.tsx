@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpLeft, BookOpen, Droplets, Factory, FlaskConical, Layers } from 'lucide-react'
+import { ArrowLeft, BookOpen, Droplets, Factory, FlaskConical, Layers } from 'lucide-react'
 import Link from 'next/link'
 import type { Post, Product, ProductCategory, Project, SiteSetting } from '@/payload-types'
 import { getDictionary } from '@/lib/i18n'
@@ -7,7 +7,6 @@ import { linkedProductPath, postPath, productCategoryPath, projectPath } from '.
 import { TechnicalIllustration } from './TechnicalIllustration'
 
 const labels = getDictionary('fa')
-const numbers = new Intl.NumberFormat('fa-IR')
 const categoryIcons = { 'industrial-wastewater': Factory, 'wastewater-treatment': Factory, 'water-treatment': Droplets, 'treatment-chemicals': FlaskConical }
 const familyArt: Record<string, string> = { 'kit-pro': '/brand/kit-pro.webp', 'kit-aqua': '/brand/kit-aqua.webp' }
 
@@ -33,16 +32,11 @@ export function ProductCard({ product, featured = false }: { product: Product; f
   </article>
 }
 
-export function CategoryCard({ category, count, samples }: { category: ProductCategory; count?: number; samples?: string[] }) {
+export function CategoryCard({ category }: { category: ProductCategory }) {
   const Icon = categoryIcons[category.slug as keyof typeof categoryIcons] || Layers
-  return <Link className="site-category-card site-reading site-glass" href={productCategoryPath(category.slug)}>
-    <div className="site-category-top"><span className="site-icon"><Icon size={23} strokeWidth={1.6} aria-hidden /></span><ArrowUpLeft className="site-category-arrow" size={23} aria-hidden /></div>
-    <h3>{category.title}</h3>
-    {typeof count === 'number' && <p className="site-category-count">{numbers.format(count)} {labels.catalogUI.categoryCount}</p>}
-    {(category.excerpt || category.description) && <p>{category.excerpt || category.description}</p>}
-    {!!samples?.length && <ul className="site-category-samples">
-      {samples.slice(0, 2).map((sample, index) => <li key={`${index}-${sample}`}>{sample}</li>)}
-    </ul>}
+  return <Link className="site-category-card" href={productCategoryPath(category.slug)}>
+    <Icon size={21} strokeWidth={1.6} aria-hidden />
+    {category.title}
   </Link>
 }
 

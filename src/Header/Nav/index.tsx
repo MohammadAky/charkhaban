@@ -1,13 +1,13 @@
 'use client'
 
-import { Menu, Search, X } from 'lucide-react'
+import { ChevronDown, Menu, Search, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useRef, useState } from 'react'
 import { CMSLink, getCMSLinkHref } from '@/components/Link'
 import { ThemeToggle } from '@/components/site/ThemeToggle'
-import { copy } from '@/lib/site'
-import type { Header } from '@/payload-types'
+import { categoryPath, copy } from '@/lib/site'
+import type { Header, ProductCategory } from '@/payload-types'
 
 const fallback = [
   { label: copy.products, url: '/products' },
@@ -18,24 +18,36 @@ const fallback = [
   { label: copy.contact, url: '/contact' },
 ].map((link) => ({ link: { ...link, type: 'custom' as const }, id: link.url }))
 
-export function HeaderNav({ data }: { data: Header }) {
+type Props = { data: Header; categories?: Pick<ProductCategory, 'title' | 'slug'>[] }
+
+export function HeaderNav(props: Props) {
   const pathname = usePathname()
-  return <Navigation key={pathname} data={data} pathname={pathname} />
+  return <Navigation key={pathname} {...props} pathname={pathname} />
 }
 
-function Navigation({ data, pathname }: { data: Header; pathname: string }) {
+function Navigation({ data, categories = [], pathname }: Props & { pathname: string }) {
   const [open, setOpen] = useState(false)
+  const [catalogOpen, setCatalogOpen] = useState(false)
+  const catalogToggle = useRef<HTMLButtonElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
   const menu = useRef<HTMLElement>(null)
   const items = data.navItems?.length ? data.navItems : fallback
+  function close() {
+    setOpen(false)
+    setCatalogOpen(false)
+  }
   return (
     <div
       className="site-nav-group"
       onBlur={(event) => {
-        if (open && !event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+        if (!event.currentTarget.contains(event.relatedTarget)) close()
       }}
       onKeyDown={(event) => {
-        if (event.key === 'Escape' && open) {
+        if (event.key === 'Escape' && catalogOpen) {
+          event.preventDefault()
+          setCatalogOpen(false)
+          catalogToggle.current?.focus()
+        } else if (event.key === 'Escape' && open) {
           event.preventDefault()
           setOpen(false)
           toggle.current?.focus()
@@ -49,7 +61,7 @@ function Navigation({ data, pathname }: { data: Header; pathname: string }) {
         aria-label={open ? copy.menuClose : copy.menuOpen}
         aria-expanded={open}
         aria-controls="site-navigation"
-        onClick={() => setOpen(!open)}
+        onClick={() => open ? close() : setOpen(true)}
         onKeyDown={(event) => {
           if (open && event.key === 'ArrowDown') {
             event.preventDefault()
@@ -60,18 +72,44 @@ function Navigation({ data, pathname }: { data: Header; pathname: string }) {
         {open ? <X size={21} aria-hidden /> : <Menu size={21} aria-hidden />}
       </button>
       <nav ref={menu} id="site-navigation" className="site-nav" data-open={open} aria-label={copy.navigation}>
+        {!items.some(({ link }) => getCMSLinkHref(link) === '/') && (
+          <Link href="/" aria-current={pathname === '/' ? 'page' : undefined} onClick={close}>{copy.home}</Link>
+        )}
         {items.map(({ link, id }) => {
           const href = getCMSLinkHref(link)
           const current = Boolean(
             href && (pathname === href || (href !== '/' && pathname.startsWith(href + '/'))),
           )
-          return (
+          const item = (
             <CMSLink
               {...link}
               key={id || href}
               ariaCurrent={current ? (pathname === href ? 'page' : 'location') : undefined}
-              onClick={() => setOpen(false)}
+              onClick={close}
             />
+          )
+          if (href !== '/products' || !categories.length) return item
+          return (
+            <div className="site-nav-products" key={id || href} onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setCatalogOpen(false)
+            }}>
+              {item}
+              <button
+                type="button"
+                ref={catalogToggle}
+                aria-label={copy.catalogUI.catalogNavigation}
+                aria-controls="site-product-menu"
+                aria-expanded={catalogOpen}
+                onClick={() => setCatalogOpen(!catalogOpen)}
+              >
+                <ChevronDown size={16} aria-hidden />
+              </button>
+              <div id="site-product-menu" hidden={!catalogOpen}>
+                {categories.map(({ slug, title }) => (
+                  <Link key={slug} href={categoryPath(slug)} onClick={close}>{title}</Link>
+                ))}
+              </div>
+            </div>
           )
         })}
       </nav>

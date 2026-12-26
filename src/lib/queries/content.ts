@@ -119,6 +119,7 @@ export async function getPostsIndex() {
       title: true,
       slug: true,
       categories: true,
+      heroImage: true,
       meta: true,
     },
   })
