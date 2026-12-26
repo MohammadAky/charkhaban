@@ -118,13 +118,16 @@ export function ProductCards({ products, compact = false }: { products: Product[
 
   return (
     <div className="site-card-grid">
-      {cards.map(({ product, href }) => (
+      {cards.map(({ product, href }, index) => (
         <article className="site-card site-glass site-product-card" key={product.id}>
           <div className="site-card-image">
             {mediaDocument(product.heroImage) ? (
-              <SiteImage resource={product.heroImage} sizes={compact
-                ? '(max-width: 580px) 92vw, (max-width: 960px) 45vw, 290px'
-                : '(max-width: 700px) 92vw, (max-width: 1200px) 45vw, 550px'} />
+              <SiteImage
+                resource={product.heroImage}
+                sizes={compact && index > 1
+                  ? '(max-width: 700px) 92vw, (max-width: 960px) 45vw, 225px'
+                  : '(max-width: 700px) 92vw, (max-width: 1200px) 45vw, 570px'}
+              />
             ) : (
               <TechnicalIllustration category={typeof product.category === 'object' ? product.category.slug : ''} compact />
             )}
