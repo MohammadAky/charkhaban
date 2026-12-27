@@ -51,6 +51,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
 export const metadata: Metadata = {
   metadataBase: new URL(getServerSideURL()),
+  verification: { google: 'rnYw5FGM6OTZxgZW6KaSZmgsSJeBHgATkQHJkRu9a3k' },
   icons: {
     icon: { url: '/favicon.ico?v=ab689df3', type: 'image/x-icon', sizes: '16x16 32x32 48x48 64x64' },
   },
