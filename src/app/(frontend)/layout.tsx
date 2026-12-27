@@ -29,8 +29,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html className={vazirmatn.variable} lang="fa" dir="rtl" suppressHydrationWarning>
       <head>
         <InitTheme />
-        <link href="/favicon.ico" rel="icon" sizes="32x32" />
-        <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
       </head>
       <body className={vazirmatn.className}>
         <Providers>
@@ -53,6 +51,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
 export const metadata: Metadata = {
   metadataBase: new URL(getServerSideURL()),
+  icons: {
+    icon: { url: '/favicon.ico?v=ab689df3', type: 'image/x-icon', sizes: '16x16 32x32 48x48 64x64' },
+  },
   openGraph: mergeOpenGraph(),
   twitter: {
     card: 'summary_large_image',
