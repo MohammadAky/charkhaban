@@ -12,14 +12,9 @@ export function Logo({
   return (
     <span className={clsx('site-logo', className)}>
       <span className="site-logo-mark">
-        <Image src="/brand/logo.png" alt="" fill sizes="38px" />
+        <Image src="/brand/logo-transparent.png" alt="" fill sizes="(max-width: 700px) 46px, 58px" />
       </span>
-      <span>
-        {copy.brandName}
-        <small lang="en" dir="ltr">
-          CHARKHABAN
-        </small>
-      </span>
+      <span>{copy.brandName}</span>
     </span>
   )
 }

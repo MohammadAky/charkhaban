@@ -104,22 +104,12 @@ main {
   line-height: 1.15;
   white-space: nowrap;
 }
-.site-logo small {
-  display: block;
-  font-size: 0.56rem;
-  letter-spacing: 0.13em;
-  color: var(--site-accent);
-  margin-block-start: 0.25rem;
-}
 .site-logo-mark {
   position: relative;
-  width: 3rem;
-  height: 3rem;
+  width: 3.6rem;
+  height: 3.6rem;
   display: inline-block;
   flex: none;
-  border-radius: 0.85rem;
-  overflow: hidden;
-  background: #f3fbf9;
 }
 .site-logo-mark img {
   object-fit: contain;
@@ -1155,8 +1145,8 @@ main {
     font-size: 1.1rem;
   }
   .site-logo-mark {
-    width: 2.4rem;
-    height: 2.4rem;
+    width: 2.85rem;
+    height: 2.85rem;
   }
   :root {
     --site-header-height: 5.4rem;

@@ -41,7 +41,7 @@ export default async function Home() {
           '@type': 'Organization',
           name: settings.organizationName || copy.brandName,
           url: getServerSideURL(),
-          logo: new URL('/brand/logo.png', getServerSideURL()).href,
+          logo: new URL('/brand/logo-transparent.png', getServerSideURL()).href,
         }}
       />
       {draft.isEnabled && <LivePreviewListener />}
