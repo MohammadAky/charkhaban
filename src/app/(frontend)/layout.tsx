@@ -4,6 +4,7 @@ import localFont from 'next/font/local'
 import React from 'react'
 
 import { AdminBar } from '@/components/AdminBar'
+import { AnalyticsConsent } from '@/components/site/AnalyticsConsent'
 import { BackToTop } from '@/components/site/BackToTop'
 import { Footer } from '@/Footer/Component'
 import { Header } from '@/Header/Component'
@@ -43,6 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <main id="main-content" tabIndex={-1}>{children}</main>
           <Footer />
           <BackToTop label={copy.backToTop} />
+          {!isEnabled && <AnalyticsConsent id="GTM-N32ZHSTP" />}
         </Providers>
       </body>
     </html>

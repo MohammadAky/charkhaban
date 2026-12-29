@@ -1,60 +1,43 @@
 import { draftMode } from 'next/headers'
 import type { Metadata } from 'next'
-import type { Media, Config } from '../payload-types'
-import { getDictionary } from '@/lib/i18n'
-import { mergeOpenGraph } from './mergeOpenGraph'
-import { getServerSideURL } from './getURL'
+import type { Page, Post, SiteSetting } from '@/payload-types'
+import { pageMetadata } from '@/components/site/seo'
+import { getCachedGlobal } from '@/lib/queries/globals'
+import { copy } from '@/lib/site'
 
-const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
-  if (!image || typeof image !== 'object') return undefined
-  const url = image.sizes?.og?.url || image.url
-  return url ? new URL(url, getServerSideURL()).toString() : undefined
-}
-
-type MetaDocument = {
-  title?: string | null
-  slug?: string | null
+type MetaDocument = Pick<Partial<Page>, 'title' | 'slug' | 'meta' | 'hero'> & {
   excerpt?: string | null
-  meta?: { title?: string | null; description?: string | null; image?: Media | number | null; canonical?: string | null; noIndex?: boolean | null } | null
+  heroImage?: Post['heroImage']
+  content?: Post['content'] | null
 }
 
-export const generateMeta = async ({ doc, collection = 'pages', path: routePath }: {
+function firstParagraph(doc: MetaDocument) {
+  const nodes = doc.content?.root.children ?? doc.hero?.richText?.root.children
+  const paragraph = nodes?.find((node) => node.type === 'paragraph')
+  if (!Array.isArray(paragraph?.children)) return ''
+  const text = paragraph.children.map((child) => typeof child.text === 'string' ? child.text : '').join('').trim()
+  return text.length > 160 ? text.slice(0, 157).replace(/\s+\S*$/, '') + '…' : text
+}
+
+export const generateMeta = async ({ doc, collection = 'pages', path: routePath, settings }: {
   doc: MetaDocument | null
   collection?: 'pages' | 'posts'
   path?: string
+  settings?: SiteSetting
 }): Promise<Metadata> => {
-  const { isEnabled: preview } = await draftMode()
-  const dictionary = getDictionary('fa')
-  const documentTitle = doc?.meta?.title || doc?.title
-  const title = documentTitle && !documentTitle.includes(dictionary.brandName)
-    ? `${documentTitle} | ${dictionary.brandName}` : documentTitle || dictionary.brandName
-  const description = doc?.meta?.description || doc?.excerpt || dictionary.siteDescription
-  const image = getImageURL(doc?.meta?.image)
+  const [preview, site] = await Promise.all([draftMode(), settings ?? getCachedGlobal('site-settings', 1)()])
   const slug = doc?.slug
   const path = !slug || (slug === 'home' && collection === 'pages')
     ? '/'
     : `${collection === 'posts' ? '/posts' : ''}/${encodeURIComponent(slug)}`
-  const customCanonical = doc?.meta?.canonical
-  const canonical = customCanonical && /^https?:\/\//i.test(customCanonical) && URL.canParse(customCanonical)
-    ? customCanonical
-    : new URL(routePath || path, getServerSideURL()).toString()
-  return {
-    title,
-    description,
-    alternates: { canonical },
-    ...((preview || doc?.meta?.noIndex) ? { robots: { index: false, follow: true } } : {}),
-    openGraph: mergeOpenGraph({
-      title,
-      description,
-      url: canonical,
-      type: collection === 'posts' ? 'article' : 'website',
-      ...(image ? { images: [{ url: image }] } : {}),
-    }),
-    twitter: {
-      card: image ? 'summary_large_image' : 'summary',
-      title,
-      description,
-      ...(image ? { images: [image] } : {}),
-    },
-  }
+  return pageMetadata({
+    title: doc?.title || copy.brandName,
+    description: doc?.excerpt?.trim() || (doc && firstParagraph(doc)) || doc?.title || copy.siteDescription,
+    path: routePath || path,
+    settings: site,
+    meta: doc?.meta,
+    image: doc?.heroImage ?? doc?.hero?.media,
+    article: collection === 'posts',
+    noIndex: preview.isEnabled || !doc,
+  })
 }

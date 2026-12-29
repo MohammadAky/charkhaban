@@ -43,6 +43,71 @@ for (const { path, title } of routes) {
   })
 }
 
+test('desktop product hover opens categories and the title links to the full catalog', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  const group = page.locator('.site-nav-products')
+  const title = group.getByRole('link', { name: labels.products, exact: true })
+  const menu = group.locator('#site-product-menu')
+  await title.hover()
+  await expect(menu.getByRole('link').first()).toBeVisible()
+  await expect(group.getByRole('button')).toHaveAttribute('aria-expanded', 'true')
+  await menu.getByRole('link').first().hover()
+  await expect(menu).toBeVisible()
+  await page.mouse.move(0, 0)
+  await expect(menu).toBeHidden()
+  await title.click()
+  await expect(page).toHaveURL(/\/products$/)
+})
+
+test('footer fits each viewport and the only theme control is in the header', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.site-theme-toggle')).toHaveCount(1)
+  await expect(page.getByRole('banner').locator('.site-theme-toggle')).toBeVisible()
+  const footer = page.getByRole('contentinfo')
+  await expect(footer.getByRole('link', { name: labels.privacy.title })).toHaveCount(1)
+  for (const width of [360, 768, 1440]) {
+    await page.setViewportSize({ width, height: 850 })
+    expect(await footer.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
+  }
+})
+
+test('homepage preview is served in the initial HTML with a full-size image', async ({ request }) => {
+  const response = await request.get('/', { headers: { 'User-Agent': 'TelegramBot' } })
+  const html = await response.text()
+  expect(html).toMatch(/<meta property="og:title" content="[^"]+"/)
+  expect(html).toMatch(/<meta property="og:description" content="[^"]+"/)
+  expect(html).toContain('property="og:image:width" content="1200"')
+  expect(html).toContain('property="og:image:height" content="630"')
+  expect(html).toContain('name="twitter:card" content="summary_large_image"')
+  const image = await request.get('/brand/home-preview.jpg')
+  expect(image.headers()['content-type']).toContain('image/jpeg')
+})
+
+test('Tag Manager loads only with consent and can be disabled on the privacy page', async ({ page }) => {
+  const tags: string[] = []
+  await page.route('https://www.googletagmanager.com/**', (route) => {
+    tags.push(route.request().url())
+    return route.fulfill({ contentType: 'application/javascript', body: '' })
+  })
+  await page.goto('/')
+  const accept = page.getByRole('button', { name: labels.analytics.accept })
+  const decline = page.getByRole('button', { name: labels.analytics.decline })
+  const preferences = page.getByRole('button', { name: labels.analytics.settings })
+  await decline.click()
+  await page.goto('/privacy')
+  await preferences.click()
+  expect(tags).toEqual([])
+  await accept.click()
+  await expect.poll(() => tags).toEqual(['https://www.googletagmanager.com/gtm.js?id=GTM-N32ZHSTP'])
+  await preferences.click()
+  const reload = page.waitForEvent('load')
+  await decline.click()
+  await reload
+  await expect(preferences).toBeVisible()
+  expect(tags).toHaveLength(1)
+})
+
 test('mobile navigation opens by keyboard and Escape restores focus', async ({ page }) => {
   await page.goto('/')
   const menuToggle = page.getByRole('button', { name: labels.menuOpen })
@@ -122,6 +187,7 @@ test('CMS redirect sends a legacy URL to the catalog', async ({ page }) => {
 })
 
 test('inquiry validates, persists, and accepts five requests before throttling', async ({ page, request }) => {
+  await page.addInitScript(() => localStorage.setItem('charkhaban:analytics', 'decline'))
   const payload = await connectTestPayload('browser-js-inquiry')
   const formLabels = labels.inquiryForm
   const message = `درخواست آزمایشی مرورگر ${randomUUID()}`

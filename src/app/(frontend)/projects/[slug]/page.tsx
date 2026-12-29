@@ -15,7 +15,11 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params
-  return generateMeta({ doc: (await getProjectBySlug(slug)) || null, path: projectPath(slug) })
+  const project = await getProjectBySlug(slug)
+  return generateMeta({
+    doc: project ? { ...project, excerpt: project.excerpt || project.scope } : null,
+    path: projectPath(slug),
+  })
 }
 
 export default async function Project({ params }: Props) {

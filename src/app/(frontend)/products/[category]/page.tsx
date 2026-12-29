@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props) {
   const { category } = await params
   const document = await getCategoryBySlug(category)
   return generateMeta({
-    doc: document ? { ...document, excerpt: document.description || document.excerpt } : null,
+    doc: document ? { ...document, excerpt: document.description || document.excerpt, heroImage: document.image } : null,
     path: categoryPath(category),
   })
 }

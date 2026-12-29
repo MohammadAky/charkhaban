@@ -3,6 +3,10 @@ import labels from '../../src/lib/i18n/dictionaries/fa.json'
 
 const productPath = '/products/water-treatment/ultrafiltration'
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('charkhaban:analytics', 'decline'))
+})
+
 for (const width of [320, 360, 900, 1440]) for (const theme of ['light', 'dark'] as const) {
   test(`catalog presentation fits ${width}px in ${theme} mode`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 })

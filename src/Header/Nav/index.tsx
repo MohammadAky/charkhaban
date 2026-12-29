@@ -90,9 +90,23 @@ function Navigation({ data, categories = [], pathname }: Props & { pathname: str
           )
           if (href !== '/products' || !categories.length) return item
           return (
-            <div className="site-nav-products" key={id || href} onBlur={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget)) setCatalogOpen(false)
-            }}>
+            <div
+              className="site-nav-products"
+              key={id || href}
+              onPointerEnter={(event) => {
+                if (event.pointerType === 'mouse' && window.matchMedia('(min-width: 851px)').matches) {
+                  setCatalogOpen(true)
+                }
+              }}
+              onPointerLeave={(event) => {
+                if (event.pointerType === 'mouse' && !event.currentTarget.contains(document.activeElement)) {
+                  setCatalogOpen(false)
+                }
+              }}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) setCatalogOpen(false)
+              }}
+            >
               {item}
               <button
                 type="button"

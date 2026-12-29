@@ -8,7 +8,7 @@ export const revalidate = 600
 
 export function generateMetadata() {
   return generateMeta({
-    doc: { title: copy.products, excerpt: copy.productsDescription },
+    doc: { title: copy.productsTitle, excerpt: copy.productsDescription },
     path: '/products',
   })
 }

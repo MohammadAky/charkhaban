@@ -262,7 +262,8 @@ export const getCatalogSitemap = unstable_cache(
       entries.set(loc, { loc, lastmod: doc?.updatedAt })
     }
 
-    for (const path of ['/products', '/projects', '/services', '/about', '/contact']) addEntry(path)
+    for (const path of ['/products', '/contact']) addEntry(path)
+    if (projects.some(({ slug }) => slug)) addEntry('/projects')
 
     const categoryPaths = new Map<number, string>()
     for (const category of categories) {

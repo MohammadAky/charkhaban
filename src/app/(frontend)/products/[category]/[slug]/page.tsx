@@ -76,11 +76,12 @@ export default async function Product({ params }: Props) {
   return (
     <article className="site-wrap site-page">
       {draft && <LivePreviewListener />}
-      {!draft && (
+      {!draft && !product.meta?.noIndex && (
         <StructuredData
           data={{
             '@type': 'Product',
             name: product.title,
+            url: product.meta?.canonical || new URL(`${categoryPath(category)}/${encodeURIComponent(slug)}`, getServerSideURL()).href,
             category: categoryDocument.title,
             ...(product.excerpt ? { description: product.excerpt } : {}),
             ...(imageURL ? { image: new URL(imageURL, getServerSideURL()).href } : {}),

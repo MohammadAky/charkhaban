@@ -7,9 +7,10 @@ import { generateMeta } from '@/utilities/generateMeta'
 
 export const revalidate = 600
 
-export function generateMetadata() {
+export async function generateMetadata() {
+  const projects = await getProjects({ limit: 1 })
   return generateMeta({
-    doc: { title: copy.projects, excerpt: copy.projectsDescription },
+    doc: { title: copy.projectsTitle, excerpt: copy.projectsDescription, meta: { noIndex: !projects.length } },
     path: '/projects',
   })
 }

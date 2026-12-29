@@ -14,8 +14,19 @@ import { generateMeta } from '@/utilities/generateMeta'
 import { getServerSideURL } from '@/utilities/getURL'
 
 export async function generateMetadata() {
-  const page = await getPageBySlug({ slug: 'home' })
-  return generateMeta({ doc: page || { title: copy.brandName }, path: '/' })
+  const [page, settings] = await Promise.all([getPageBySlug({ slug: 'home' }), getCachedGlobal('site-settings', 1)()])
+  const meta = page?.meta
+  const title = meta?.title?.trim()
+  const useDefault = !title || title === copy.brandName || title === `${copy.brandName} | ${copy.brandName}`
+  return generateMeta({
+    doc: {
+      title: settings.heroTitle || copy.heroTitle,
+      excerpt: settings.heroDescription || copy.heroDescription,
+      meta: { ...meta, title: useDefault ? undefined : title },
+    },
+    settings,
+    path: '/',
+  })
 }
 
 export default async function Home() {
@@ -36,14 +47,26 @@ export default async function Home() {
 
   return (
     <div className="site-home">
-      <StructuredData
+      {!draft.isEnabled && !page?.meta?.noIndex && <StructuredData
         data={{
-          '@type': 'Organization',
-          name: settings.organizationName || copy.brandName,
-          url: getServerSideURL(),
-          logo: new URL('/brand/logo-transparent.png', getServerSideURL()).href,
+          '@graph': [
+            {
+              '@type': 'Organization',
+              '@id': new URL('/#organization', getServerSideURL()).href,
+              name: settings.organizationName || copy.brandName,
+              url: getServerSideURL(),
+              logo: new URL('/brand/logo-transparent.png', getServerSideURL()).href,
+            },
+            {
+              '@type': 'WebSite',
+              name: settings.organizationName || copy.brandName,
+              url: getServerSideURL(),
+              inLanguage: 'fa-IR',
+              publisher: { '@id': new URL('/#organization', getServerSideURL()).href },
+            },
+          ],
         }}
-      />
+      />}
       {draft.isEnabled && <LivePreviewListener />}
       <section className="site-hero">
         <div className="site-hero-image">

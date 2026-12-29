@@ -6,13 +6,10 @@ import type { Media, Product } from '@/payload-types'
 import { copy, mediaDocument, productPath } from '@/lib/site'
 import { getServerSideURL } from '@/utilities/getURL'
 import { TechnicalIllustration } from './TechnicalIllustration'
+import { StructuredData as JSONLD } from './seo'
 
 export function StructuredData({ data }: { data: Record<string, unknown> }) {
-  const json = JSON.stringify({ '@context': 'https://schema.org', ...data }).replace(
-    /</g,
-    '\u003c',
-  )
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />
+  return <JSONLD data={{ '@context': 'https://schema.org', ...data }} />
 }
 
 export function Action({

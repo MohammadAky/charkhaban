@@ -45,5 +45,5 @@ export default async function Page() {
 
 export function generateMetadata(): Promise<Metadata> {
   const dictionary = getDictionary('fa')
-  return generateMeta({ doc: { title: dictionary.articles, excerpt: dictionary.articlesTitle }, path: '/posts' })
+  return generateMeta({ doc: { title: dictionary.articlesTitle, excerpt: dictionary.articlesDescription }, path: '/posts' })
 }

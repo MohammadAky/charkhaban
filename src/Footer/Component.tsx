@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import { Logo } from '@/components/Logo/Logo'
-import { CMSLink } from '@/components/Link'
-import { ThemeSelector } from '@/providers/Theme/ThemeSelector'
+import { CMSLink, getCMSLinkHref } from '@/components/Link'
 import { getCachedGlobal } from '@/lib/queries/globals'
 import { copy } from '@/lib/site'
 
@@ -10,7 +9,7 @@ export async function Footer() {
   return (
     <footer className="site-wrap site-footer">
       <div className="site-footer-panel site-glass">
-        <div>
+        <div className="site-footer-brand">
           <Link href="/">
             <Logo />
           </Link>
@@ -20,9 +19,10 @@ export async function Footer() {
           {footer.navItems?.map(({ link, id }) => (
             <CMSLink key={id || link.label} {...link} />
           ))}
-          <Link href="/privacy">{copy.privacy.title}</Link>
+          {!footer.navItems?.some(({ link }) => getCMSLinkHref(link) === '/privacy') && (
+            <Link href="/privacy">{copy.privacy.title}</Link>
+          )}
         </nav>
-        <ThemeSelector />
       </div>
     </footer>
   )

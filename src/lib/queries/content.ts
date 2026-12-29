@@ -111,6 +111,8 @@ export async function getPostsIndex() {
 
   const posts = await payload.find({
     collection: 'posts',
+    draft: false,
+    where: { _status: { equals: 'published' } },
     depth: 1,
     locale: 'fa',
     limit: 12,
@@ -131,6 +133,8 @@ export async function getPostsPage(sanitizedPageNumber: number) {
   const payload = await getPayload({ config: configPromise })
   const posts = await payload.find({
     collection: 'posts',
+    draft: false,
+    where: { _status: { equals: 'published' } },
     depth: 1,
     locale: 'fa',
     limit: 12,

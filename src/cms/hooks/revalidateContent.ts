@@ -8,6 +8,10 @@ export function contentRevalidation(kind: 'pages' | 'posts'): {
   const invalidate = (slug: string, id: string | number) => {
     revalidatePath(kind === 'pages' ? (slug === 'home' ? '/' : `/${slug}`) : `/posts/${slug}`)
     revalidatePath(kind === 'pages' ? '/' : '/posts')
+    if (kind === 'posts') {
+      revalidatePath('/')
+      revalidatePath('/(frontend)/posts/page/[pageNumber]', 'page')
+    }
     revalidateTag(`${kind}_${id}`, { expire: 0 })
     revalidateTag(`${kind}-sitemap`, { expire: 0 })
     revalidateTag(kind, { expire: 0 })

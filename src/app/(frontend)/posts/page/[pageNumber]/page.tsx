@@ -56,8 +56,8 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   const { pageNumber } = await paramsPromise
   const dictionary = getDictionary('fa')
   const page = Number(pageNumber)
-  const label = `${dictionary.articles} · ${new Intl.NumberFormat('fa').format(page)}`
-  return generateMeta({ doc: { title: label, excerpt: dictionary.articlesTitle }, path: page === 1 ? '/posts' : `/posts/page/${page}` })
+  const title = page === 1 ? dictionary.articlesTitle : `${dictionary.articlesTitle} · ${new Intl.NumberFormat('fa').format(page)}`
+  return generateMeta({ doc: { title, excerpt: dictionary.articlesDescription }, path: page === 1 ? '/posts' : `/posts/page/${page}` })
 }
 
 export { getPostsPaginationParams as generateStaticParams } from '@/lib/queries/content'

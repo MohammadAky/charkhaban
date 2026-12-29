@@ -13,8 +13,9 @@ import { PostHero } from '@/heros/PostHero'
 import { generateMeta } from '@/utilities/generateMeta'
 import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
-import { Breadcrumbs } from '@/components/site/Glass'
-import { copy } from '@/lib/site'
+import { Breadcrumbs, StructuredData } from '@/components/site/Glass'
+import { copy, mediaDocument } from '@/lib/site'
+import { getServerSideURL } from '@/utilities/getURL'
 
 export { getPostStaticParams as generateStaticParams } from '@/lib/queries/content'
 
@@ -27,10 +28,12 @@ type Args = {
 export default async function Post({ params: paramsPromise }: Args) {
   const { isEnabled: draft } = await draftMode()
   const { slug = '' } = await paramsPromise
-  const url = '/posts/' + slug
+  const url = '/posts/' + encodeURIComponent(slug)
   const post = await getPostBySlug({ slug })
 
   if (!post) return <PayloadRedirects url={url} />
+  const image = mediaDocument(post.heroImage)?.url
+  const authors = post.populatedAuthors?.filter(({ name }) => name).map(({ name }) => ({ '@type': 'Person', name }))
 
   return (
     <article className="site-wrap site-page">
@@ -40,6 +43,20 @@ export default async function Post({ params: paramsPromise }: Args) {
       <PayloadRedirects disableNotFound url={url} />
 
       {draft && <LivePreviewListener />}
+      {!draft && !post.meta?.noIndex && (
+        <StructuredData data={{
+          '@type': 'Article',
+          headline: post.title,
+          inLanguage: 'fa-IR',
+          mainEntityOfPage: post.meta?.canonical || new URL(url, getServerSideURL()).href,
+          publisher: { '@id': new URL('/#organization', getServerSideURL()).href },
+          datePublished: post.publishedAt || post.createdAt,
+          dateModified: post.updatedAt,
+          ...(image ? { image: new URL(image, getServerSideURL()).href } : {}),
+          ...(authors?.length ? { author: authors } : {}),
+          ...(post.meta?.description ? { description: post.meta.description } : {}),
+        }} />
+      )}
 
       <Breadcrumbs trail={[{ title: copy.articles, href: '/posts' }, { title: post.title }]} />
       <PostHero post={post} />
